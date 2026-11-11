@@ -28,8 +28,10 @@ assets/labkit.js        shared lab builder: helpers (sld, fx, ro, P2, scene, ...
 assets/home.js          home page, category page and the hero animation
 assets/inflation-core.js, inflation.js        inflation article maths and labs
 assets/options-core.js, options-labs.js       option pricing maths and the 12 option labs
+assets/floater-core.js, floater-labs.js       floater, cap and duration maths (namespace FL) and the 6 floater labs
 tools/smoke.py          full-site browser test
 tools/test-options-core.js   numerical tests for the option maths
+tools/test-floater-core.js   numerical tests for the floater maths
 ```
 
 ## How to add an article
@@ -48,6 +50,7 @@ Run both tests from the repo root:
 
 ```
 node tools/test-options-core.js
+node tools/test-floater-core.js
 PLOTLY_JS=/tmp/plotly/node_modules/plotly.js-dist-min/plotly.min.js python3 tools/smoke.py
 ```
 

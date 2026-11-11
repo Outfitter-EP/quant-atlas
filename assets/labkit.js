@@ -53,6 +53,8 @@ function mkLab(el,key){
   const set=(k,v)=>{
     st[k]=v; const s=(sp.sliders||[]).find(x=>x.k===k), inp=$(key+'-'+k);
     if(s&&inp){inp.value=v; $(key+'-'+k+'-o').textContent=s.fmt(v);}
+    const grp=el.querySelector('.presets[data-k="'+k+'"]');   // a button can also switch a chip group
+    if(grp) grp.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.v===String(v)));
   };
   (sp.sliders||[]).forEach(s=>{
     $(key+'-'+s.k).addEventListener('input',e=>{st[s.k]=+e.target.value; $(key+'-'+s.k+'-o').textContent=s.fmt(st[s.k]); labRender(key);});

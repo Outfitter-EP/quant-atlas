@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Why does a floater have a duration? Two curves, two jobs · Quant Atlas</title>
+<meta name="description" content="The zero curve sizes the coupons through forwards and values them through discounting. See why the two effects nearly cancel.">
+<meta property="og:title" content="Why does a floater have a duration? Two curves, two jobs · Quant Atlas">
+<meta property="og:description" content="The zero curve sizes the coupons through forwards and values them through discounting. See why the two effects nearly cancel.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="floater-two-curves" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-floater-two-curves" class="article">
+  <div class="kick"><span class="tag">Bonds &amp; Structured Notes</span><span class="tag">Step 1 of 4</span><span class="tag">11 Nov 2026</span></div>
+  <h1>Why does a floater have a duration? Two curves, two jobs</h1>
+  <p class="sub">A floater pays a rate that follows the market, so its price barely moves when rates move. This page shows why, and where the small leftover duration comes from.</p>
+  <div class="pathnav" data-step="1"></div>
+
+  <h2>The idea</h2>
+  <p>Duration tells you how much a price moves when rates move. A fixed bond has a long duration. Its coupons are fixed, so when rates rise their value falls.</p>
+  <p>A floater is different. Its coupons are reset to the market rate, so when rates rise the coupons rise too. Two effects pull in opposite directions. Discounting pushes the price down. Bigger coupons push it up. They nearly cancel and the price stays close to par.</p>
+  <p>To see both effects you need to give the yield curve two jobs. One job is to value each payment today. The other is to say how big each future floating coupon will be. A fixed bond needs only the first job. A floater needs both.</p>
+  <p class="hint"><b>Floater duration = reset part + whatever is not floating.</b> This page explains the reset part. The next three pages explain the rest.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Zero rate</dt><dd>The yearly rate for money lent from today to a future date, with no payments in between. The zero curve lists it for every date.</dd></div>
+    <div><dt>Discount factor</dt><dd>What 1 paid at a future date is worth today. At a 4% zero rate, 1 paid in 10 years is worth 0.676.</dd></div>
+    <div><dt>Forward rate</dt><dd>The rate for a future period that today's curve implies. It sizes the floating coupon.</dd></div>
+    <div><dt>Floating coupon</dt><dd>Forward rate plus a fixed coupon spread, times the length of the period. It is unknown today and projected from forwards.</dd></div>
+    <div><dt>Reset</dt><dd>The date when the next coupon rate is fixed. After a reset that coupon is known and no longer moves.</dd></div>
+    <div><dt>Projection curve</dt><dd>The curve used to estimate floating coupons, for example the six-month Euribor curve.</dd></div>
+    <div><dt>Discount curve</dt><dd>The curve used for present values, for example the overnight curve plus the issuer's credit spread.</dd></div>
+    <div><dt>Effective duration</dt><dd>Reprice the note with the whole curve moved up and down. The price change divided by the price and the move is the duration.</dd></div>
+    <div><dt>DV01</dt><dd>The money gained or lost for a one basis point move in rates.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Discount factor: &nbsp; DF(t) = (1 + z(t))<sup>−t</sup><br>
+    Forward from the curve: &nbsp; F(a,b) = ( DF(a) ÷ DF(b) − 1 ) ÷ (b − a)<br>
+    Floating coupon: &nbsp; coupon<sub>i</sub> = ( F<sub>i</sub> + coupon spread ) × period length<br>
+    Value of the note: &nbsp; Σ coupon<sub>i</sub> × DF<sub>d</sub>(t<sub>i</sub>) + 100 × DF<sub>d</sub>(T)<br>
+    Effective duration: &nbsp; D = ( P<sub>down</sub> − P<sub>up</sub> ) ÷ ( 2 × P<sub>0</sub> × Δy ) <small>&nbsp;Δy is the size of the shift</small>
+  </div>
+  <p>The discount curve here is the zero curve with a discount spread added to each period's forward. With zero spread it is the bare curve. This is the standard discount margin set-up.</p>
+
+  <h2>Lab 1: the two curves</h2>
+  <p>Move the curve and the spread. The coupons of the floater follow the amber forward curve. The discounting follows the purple curve.</p>
+  <div class="lab" data-lab="fcurves"></div>
+  <p>Try this: raise the slope. The forward curve climbs faster than the zero curve, so later coupons are bigger than earlier ones. Now raise the discount spread. Only the purple curve moves. The forwards, and so the floater coupons, stay where they were. The credit spread values the payments and has no say in their size. The coupon spread is the slider that sizes them.</p>
+  <p>Then move the shift slider. The fixed bond coupon stays flat. The floater coupons, shown by the dots, follow the shifted forwards. The fixed bond line moves with the discount spread, because a fixed bond that is worth par must pay what the market asks.</p>
+
+  <h2>Lab 2: why the effects cancel</h2>
+  <p>The note here is a plain floater. It pays the index plus a spread and it is discounted with the same spread. Use the shift slider and read the first chart from left to right.</p>
+  <div class="lab" data-lab="fcancel"></div>
+  <p>Try this: with the starting values, a 10-year floater and a rise of 100 basis points, discounting alone takes 7.30 off the price. Re-projecting the coupons gives back 6.82. The net change is a loss of 0.48 per 100. The effective duration is 0.48 years.</p>
+  <p>Now look at the dashed line in the second chart. If you shift only the discounting and keep the coupons where they were, the floater looks exactly like a fixed bond. Its duration is 7.66 years, the same as the fixed bond in the chart. That is the classic mistake. Set the maturity to 30 years and the wrong answer grows to 15.2 years while the right one stays at 0.48.</p>
+  <p>The third chart shows the reset part. Right after a reset the duration is about 0.48 years, a little under the time to the next reset (0.5 years for a semiannual note). It falls in a straight line and reaches nearly zero just before the next reset. Averaged over the period it is about a quarter of a year.</p>
+  <p>Now raise the fixing lag to 90 days and move the position to 90% through the period. The next coupon is already known during those last days, so the duration stays at 0.52 years instead of falling to 0.05.</p>
+
+  <details class="deep">
+    <summary>Go deeper: why forwards must not contain the credit spread</summary>
+    <p>In a multi-curve set-up the projection curve and the discount curve are separate. The projection curve is built from the index, for example six-month Euribor. The discount curve is usually the overnight curve, and for a corporate note a credit spread is added to it.</p>
+    <p>The credit spread belongs to the issuer. The index forward does not depend on the issuer. If the spread leaks into the forwards, every coupon is too big by the spread and is then discounted at a rate that also includes the spread. The price jumps above par and the duration grows. Lab 6 on the last page of this path has a switch that shows the effect.</p>
+    <p>One more detail. A one basis point move in the zero curve is a slightly smaller move in a six-month simple forward, because the zero rate is compounded yearly. That is why the lab shows 0.478 and not 0.5 right after a reset.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://www.acadifi.com/community/floating-rate-notes-coupon-reset-interest-rate-risk" target="_blank" rel="noopener">Acadifi: why floating rate notes have almost no interest rate risk</a></li>
+    <li><a href="https://docs.fincad.com/support/developerfunc/mathref/FRN.htm" target="_blank" rel="noopener">FINCAD: pricing a floating rate note, discount margin and projected coupons</a></li>
+    <li><a href="https://financialanalystguide-com.pages.dev/cfa-level-1/volume-6-fixed-income/chapter-6-bond-pricing-and-valuation-basics/bond-valuation-in-a-multi-curve-environment" target="_blank" rel="noopener">CFA Level 1 notes: bond valuation in a multi-curve environment</a></li>
+  </ul>
+  <div class="nextrow" data-next="floater-spread-gap"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/floater-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/floater-labs.js"></script>
+</body>
+</html>

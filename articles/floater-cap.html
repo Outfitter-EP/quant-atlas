@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caps and floors: a floater that behaves like a fixed bond · Quant Atlas</title>
+<meta name="description" content="Capped coupons stop moving with rates. See the fixed-bond duration, negative convexity and the caplet view.">
+<meta property="og:title" content="Caps and floors: a floater that behaves like a fixed bond · Quant Atlas">
+<meta property="og:description" content="Capped coupons stop moving with rates. See the fixed-bond duration, negative convexity and the caplet view.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="floater-cap" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-floater-cap" class="article">
+  <div class="kick"><span class="tag">Bonds &amp; Structured Notes</span><span class="tag">Step 3 of 4</span><span class="tag">11 Nov 2026</span></div>
+  <h1>Caps and floors: a floater that behaves like a fixed bond</h1>
+  <p class="sub">Where the cap bites, the coupon stops following the index. That part of the note is a fixed bond, and it brings a fixed bond's duration with it.</p>
+  <div class="pathnav" data-step="3"></div>
+
+  <h2>The idea</h2>
+  <p>A capped floater pays the smaller of the cap and the index plus spread. When the index plus spread is below the cap, the coupon floats. When it is above, the coupon stays at the cap when rates rise, and for small falls too. Only the discounting effect is left for that coupon, so it behaves like a fixed coupon.</p>
+  <p>Another way to see it: the holder owns a floater and is short a cap. When rates rise, the price falls like a fixed bond. When rates fall, the coupons eventually drop below the cap and start to float again, which dampens the gain. A fixed bond would keep gaining. That shape is negative convexity.</p>
+  <p>A floor works the other way. A floor that is in the money fixes the coupon at the floor level and gives the same fixed-bond behaviour.</p>
+  <p class="hint"><b>Floater duration = reset part + whatever is not floating.</b> A capped coupon is not floating.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Cap</dt><dd>An upper limit on the coupon rate. The note pays the lower of the cap and index plus spread.</dd></div>
+    <div><dt>Floor</dt><dd>A lower limit on the coupon rate. The note pays the higher of the floor and index plus spread.</dd></div>
+    <div><dt>Caplet</dt><dd>One period of a cap. A cap is a bundle of caplets, one for each coupon.</dd></div>
+    <div><dt>Capped period</dt><dd>A period where index plus spread is above the cap on today's forwards.</dd></div>
+    <div><dt>Negative convexity</dt><dd>The price curve bends the wrong way. Gains from falling rates are smaller than losses from rising rates.</dd></div>
+    <div><dt>Multiplier</dt><dd>A factor on the index in the coupon, for example 2 × index − spread. A multiplier of 1 is a plain floater.</dd></div>
+    <div><dt>Normal volatility</dt><dd>How much the rate moves in a year, in rate points. It is the volatility input of the Bachelier model, which allows rates near zero or below.</dd></div>
+    <div><dt>Fixed forwards</dt><dd>The simple valuation: each coupon is either fully capped or fully floating, using today's forwards.</dd></div>
+    <div><dt>Option model</dt><dd>Value each caplet with a volatility. Each period then has a chance of ending below the cap.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Coupon rate = min( cap, max( floor, multiplier × F + spread ) )<br>
+    min( R, cap ) = R − max( R − cap, 0 ) &nbsp;<small>floater minus a cap on the coupon</small><br>
+    Bachelier: &nbsp; E[ max( R − K, 0 ) ] = ( μ − K ) N(d) + σ√T φ(d), &nbsp; d = ( μ − K ) ÷ ( σ√T )<br>
+    Caplet value = period length × 100 × DF<sub>d</sub> × E[ max( R − K, 0 ) ]<br>
+    Price of the note = floater − caplets + floorlets
+  </div>
+  <p>Here R is the coupon rate with mean μ equal to the forward times the multiplier plus the spread, σ is the normal volatility, T is the time to the rate fixing, N is the normal distribution function and φ its density. The fixed-forwards mode is the limit of this formula when σ goes to zero.</p>
+
+  <h2>Lab 5: the capped note</h2>
+  <p>The starting values are a 30-year note with a cap of 6.25%. The real case button loads a calibrated version. Switch the cap off to see the plain floater.</p>
+  <div class="lab" data-lab="fcap"></div>
+  <p>Try this: press the real case button. The curve rises from 2.3% to 5.3%, the coupon spread is 1.00% and the cap is 6.25%. After calibrating to par the discount spread is 85 basis points. On today's forwards 47 of 60 coupons are capped, which is 23.5 years. Their present value is 62% of the price.</p>
+  <p>The effective duration is 10.2 years. That is close to what you expect. The capped stretch alone looks like a 23.5-year fixed bond, and a par fixed bond that long has a duration of about 12. The six and a half years of floating coupons dilute it.</p>
+  <p>Now read the calculation line under the charts. If you ignore the cap, both when you calibrate and when you revalue, the model prices the note at 100 and reports a duration of 0.48. The price looks perfect. The risk is understated 21 times. That is wrong for risk and for fair-value reporting.</p>
+  <p>Look at the price chart. At +100 basis points the note falls to 89.7. The same note without the cap would be 101.4, and the fixed bond is 88.0. At −100 basis points the note is worth 102.8, equal to the uncapped floater, while the fixed bond is worth 114.9. The cap gives the fixed bond's loss on the way up and takes away its gain on the way down.</p>
+  <p>Last, change the shift used for duration. At 1 basis point the duration is 10.2. At 25 basis points it is 8.9 and at 50 it is 7.6. The price curve bends, so a big shift averages over the slope. A plain floater would give the same number for every shift.</p>
+
+  <h2>Option model: a smoother duration</h2>
+  <p>With fixed forwards a period is either fully capped or fully floating. Real forwards are uncertain. A coupon that is capped on today's forwards might still end up below the cap, and a coupon that is below might end up above. The option model lets each caplet have a probability of being in the money.</p>
+  <p>Switch the value-the-cap-with chip to Option model and press Calibrate. The caplet deltas lower the duration. In the lab the calibrated duration is 7.1 years at a volatility of 20 basis points and about 6.7 at 50 or 80. How far it falls depends on the volatility and on how close the forwards sit to the cap. Here the forwards sit close to the cap for many years, so many caplets have a delta near one half.</p>
+  <p>The discount spread also changes. The cap is now worth more, so the calibrated discount spread falls to 70 basis points at 20 basis points of volatility and to about 1 basis point at 80. A good model uses market volatilities for caplets with the same strike.</p>
+
+  <h2>A floor in the money</h2>
+  <p>Try a floor next. Switch the cap off and the floor on. Set the floor to 4%, the long-term rate to 2% with no slope, both spreads to 50 basis points and the maturity to 10 years. Index plus spread is about 2.5%, below the floor, so all 20 coupons sit at the floor. The note behaves like a fixed bond and the duration is about 8.3 years.</p>
+
+  <details class="deep">
+    <summary>Go deeper: why the option model is the better choice, and its limits</summary>
+    <p>The fixed-forwards method treats the future as certain. It is easy to explain and it matches the intuition that capped coupons do not move. It gives a duration that is too high when many coupons sit close to the cap, because it counts them as fully capped.</p>
+    <p>The option model needs volatilities. Normal volatilities are quoted for caplets by strike and expiry, and you can use the volatility of the strike nearest to your cap. A single flat volatility, as in this lab, is a teaching simplification.</p>
+    <p>The lab applies the cap to the coupon rate itself. That works for any multiplier, including a negative one, because the coupon rate is a normal variable with mean μ and spread |multiplier| × σ × √T. A coupon that has already been fixed is not random, so it uses the simple capped value.</p>
+    <p>The cap is a property of the note, so the discount spread is calibrated with the cap included. If you calibrate without the cap and then add it, the price drops far below 100 and the numbers no longer describe the same instrument.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://en.wikipedia.org/wiki/Interest_rate_cap_and_floor" target="_blank" rel="noopener">Wikipedia: interest rate cap and floor</a></li>
+    <li><a href="https://www.mathworks.com/help/fininst/capbynormal.html" target="_blank" rel="noopener">MathWorks: pricing caps with the normal (Bachelier) model</a></li>
+    <li><a href="https://docs.fincad.com/support/developerfunc/mathref/FRN.htm" target="_blank" rel="noopener">FINCAD: pricing a floating rate note and the discount margin</a></li>
+  </ul>
+  <div class="nextrow" data-next="floater-checklist"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/floater-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/floater-labs.js"></script>
+</body>
+</html>

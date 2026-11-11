@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spread mismatch: where a floater's duration comes from · Quant Atlas</title>
+<meta name="description" content="Split a floater into a par floater and a fixed gap stream, calibrate the discount margin and see duration grow with the gap.">
+<meta property="og:title" content="Spread mismatch: where a floater's duration comes from · Quant Atlas">
+<meta property="og:description" content="Split a floater into a par floater and a fixed gap stream, calibrate the discount margin and see duration grow with the gap.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="floater-spread-gap" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-floater-spread-gap" class="article">
+  <div class="kick"><span class="tag">Bonds &amp; Structured Notes</span><span class="tag">Step 2 of 4</span><span class="tag">11 Nov 2026</span></div>
+  <h1>Spread mismatch: where a floater's duration comes from</h1>
+  <p class="sub">A plain floater has almost no rate duration. Add a gap between the spread it pays and the spread the market asks, and a fixed stream appears inside it.</p>
+  <div class="pathnav" data-step="2"></div>
+
+  <h2>The idea</h2>
+  <p>Step 1 showed that a floater paying the index plus a spread is worth par when it is discounted at the index plus the same spread. Its duration is tiny.</p>
+  <p>Real notes often pay one spread and are discounted at another. The coupon spread is fixed when the note is issued. The discount spread is what the market asks today for the issuer's credit. Say a note pays index plus 1.5% and the market asks 1.0%. Every coupon carries an extra 0.5% that does not change when rates change.</p>
+  <p>So split the note in two. The first part is a par floater that pays index plus the discount spread. It is worth about 100 and has a tiny duration. The second part is a fixed stream of 0.5% a year until maturity. It is an annuity. Only the second part has real rate risk.</p>
+  <p class="hint"><b>Floater duration ≈ reset part + (PV of gap ÷ price) × duration of the gap stream.</b></p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Coupon spread</dt><dd>The margin written in the note, paid on top of the index. Also called quoted margin.</dd></div>
+    <div><dt>Discount spread</dt><dd>The margin the market asks today for this issuer, added to each forward when discounting. Also called discount margin.</dd></div>
+    <div><dt>Gap</dt><dd>Coupon spread minus discount spread. It is the extra fixed amount the note pays each year.</dd></div>
+    <div><dt>Par floater</dt><dd>A floater whose coupon spread equals its discount spread. It is worth 100 on a reset date.</dd></div>
+    <div><dt>Annuity</dt><dd>A fixed payment each period for a set number of periods. Its value is the payment times the annuity factor.</dd></div>
+    <div><dt>Reset part</dt><dd>The small duration a par floater has, up to the time to the next reset.</dd></div>
+    <div><dt>Calibration</dt><dd>Solve for the discount spread that makes the model price equal the market or issue price. At issue that price is usually 100.</dd></div>
+    <div><dt>Spread duration</dt><dd>How much the price moves when the credit spread moves. It is a different number from rate duration and is large for a long floater.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Gap stream: &nbsp; ( coupon spread − discount spread ) × period length × 100, paid every period<br>
+    PV of gap = gap × period length × 100 × Σ DF<sub>d</sub>(t<sub>i</sub>)<br>
+    Price = par floater + PV of gap<br>
+    Annuity factor: &nbsp; a(y,n) = ( 1 − (1 + y)<sup>−n</sup> ) ÷ y<br>
+    Duration ≈ reset part + ( PV of gap ÷ price ) × D<sub>gap stream</sub>
+  </div>
+  <p>The split is exact for price, because the price is linear in the coupon spread. The duration pieces are measured by repricing each part with the curve shifted, so they add up to the total without any rounding.</p>
+
+  <h2>Lab 3: the gap stream</h2>
+  <p>Use the buttons to jump between cases. The calibrate button solves for the discount spread that makes the clean price equal 100.</p>
+  <div class="lab" data-lab="fgap"></div>
+  <p>Try this: the starting values have a gap of 50 basis points on a 30-year note, valued half way through a coupon period. The gap stream is worth 7.86 per 100 and has a duration of 11.0 years. Together with the reset part of 0.22 years the total is 1.01 years. Press Gap 65 bp and it rises to 1.22. Press Gap 200 bp and it is 2.78. Duration grows with the gap.</p>
+  <p>Now lower the discount spread from 100 to 60 basis points and leave the coupon spread at 150. The gap grows to 90 basis points and the duration to 1.64 years. A note valued against a better credit curve looks more rate sensitive for the same coupon.</p>
+  <p>Press Calibrate. The discount spread jumps to 150, the gap disappears, and the duration falls to the reset part. Calibration is how you remove the gap at issue. After that you keep the spread fixed and revalue later.</p>
+  <p>Last, set the coupon spread to 100 and the discount spread to 200. The price is 87.4 and the duration is −1.38 years. The note is cheap because it pays less than the market asks. Rising rates shrink the value of that shortfall, so the price rises. A floater that trades below par can have a negative rate duration.</p>
+
+  <h2>A price away from 100 is a signal</h2>
+  <p>At issue a plain floater should be worth about 100. If the model price is not 100, the coupon spread and the discount spread differ. After issue a premium can be fair. If the issuer's credit improved, the market asks less than the note pays, and the note trades above par. The duration then comes from the gap.</p>
+  <p>The gap stream is also why the label matters. Rate duration is the effect of moving the base curve. Spread duration is the effect of moving the credit spread. For a 30-year floater the spread duration in the lab is around 15 years while the rate duration is about 1. Mixing the two up is a common reporting error.</p>
+
+  <h2>Helper maths: the annuity factor</h2>
+  <p>The gap stream is an annuity, so its value and duration come from the annuity factor. The picture to keep in mind: an annuity of n years equals a perpetuity today minus a perpetuity that starts after year n.</p>
+  <div class="lab" data-lab="fannuity"></div>
+  <p>Try this: for a bond priced at par the modified duration equals the annuity factor. At a yield of 6.25% and 23 years the factor is 12.03. At 20 years it is 11.24 and at 30 years it is 13.40. It can never pass 1 ÷ y, which is 16 at this yield. That is why very long bonds gain little extra duration.</p>
+
+  <details class="deep">
+    <summary>Go deeper: the numbers for a 0.5% gap on a risk-free 4% curve</summary>
+    <p>Take a flat 4% curve, no discount spread, a 30-year semiannual note and a coupon spread of 0.5%. The gap stream is worth 8.73 per 100. It is an annuity with a duration of 11.9 years, so it adds 8.73 ÷ 108.73 × 11.9 = 0.96 years.</p>
+    <p>The reset part depends on where you stand in the coupon period. It is 0.44 years right after a reset and about 0.2 half way through, so the total is between 1.16 and 1.40 years. At a gap of 0.65% the total is about 1.4 half way through the period. At a gap of 2% it is about 3.2.</p>
+    <p>The same shape explains why the duration flattens with maturity. The gap stream is an annuity, and the annuity factor stops growing near 1 ÷ y.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://docs.fincad.com/support/developerfunc/mathref/FRN.htm" target="_blank" rel="noopener">FINCAD: pricing a floating rate note and the discount margin</a></li>
+    <li><a href="https://www.acadifi.com/community/floating-rate-notes-coupon-reset-interest-rate-risk" target="_blank" rel="noopener">Acadifi: floating rate notes, quoted margin and credit spread risk</a></li>
+    <li><a href="https://financialanalystguide-com.pages.dev/cfa-level-1/volume-6-fixed-income/chapter-6-bond-pricing-and-valuation-basics/bond-valuation-in-a-multi-curve-environment" target="_blank" rel="noopener">CFA Level 1 notes: bond valuation in a multi-curve environment</a></li>
+  </ul>
+  <div class="nextrow" data-next="floater-cap"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/floater-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/floater-labs.js"></script>
+</body>
+</html>

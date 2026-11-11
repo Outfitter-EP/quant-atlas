@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Why is my floater duration high? A diagnostic checklist · Quant Atlas</title>
+<meta name="description" content="Remove one feature at a time, compare four instruments and learn which duration number a report is really showing.">
+<meta property="og:title" content="Why is my floater duration high? A diagnostic checklist · Quant Atlas">
+<meta property="og:description" content="Remove one feature at a time, compare four instruments and learn which duration number a report is really showing.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="floater-checklist" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-floater-checklist" class="article">
+  <div class="kick"><span class="tag">Bonds &amp; Structured Notes</span><span class="tag">Step 4 of 4</span><span class="tag">11 Nov 2026</span></div>
+  <h1>Why is my floater duration high? A diagnostic checklist</h1>
+  <p class="sub">A plain floater has a rate duration of about the time to its next reset. If a report shows more, one cause from a short list is usually responsible.</p>
+  <div class="pathnav" data-step="4"></div>
+
+  <h2>The idea</h2>
+  <p>Start with the baseline. A plain floater is worth about par and its effective duration is at most the time to the next reset. For a six-month index that is under half a year, and about a quarter of a year on average. Anything well above that needs an explanation.</p>
+  <p>The first three steps of this path gave you the main causes: a gap between coupon spread and discount spread, a cap or floor, and a measure that freezes the coupons. This page puts them in one panel and adds the other usual suspects. The method is to remove one feature at a time and watch how much duration disappears.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Effective duration</dt><dd>Reprice with the whole curve shifted up and down, so coupons and discounting both move. This is the right measure for a floater.</dd></div>
+    <div><dt>Modified duration</dt><dd>Price sensitivity to a flat yield on cash flows that are held fixed. On a floater it treats projected coupons as if they were fixed.</dd></div>
+    <div><dt>Frozen-coupon duration</dt><dd>Shift only the discounting and keep the coupons at today's values. It looks like a fixed bond. This is the classic mistake.</dd></div>
+    <div><dt>Spread duration</dt><dd>Price sensitivity to the credit spread. It is a different risk from rate duration and is large for a long floater.</dd></div>
+    <div><dt>CMS index</dt><dd>Constant maturity swap rate, a long-term swap rate such as the 10-year. A long tenor index moves differently from a short one.</dd></div>
+    <div><dt>In arrears</dt><dd>The rate is fixed at the end of the period instead of the start.</dd></div>
+    <div><dt>Step-up</dt><dd>A coupon spread that rises on set dates. It changes the gap over time.</dd></div>
+    <div><dt>Range accrual</dt><dd>A coupon that only accrues on days when the index is inside a range.</dd></div>
+  </dl>
+
+  <h2>The checklist</h2>
+  <dl class="gloss">
+    <div><dt>1. Wrong duration measure</dt><dd>Effective duration is the answer for rate risk. A report showing modified, Macaulay or spread duration will show a bond-like number for a floater. Compare the numbers in the panel.</dd></div>
+    <div><dt>2. Missing fixings or forward curve</dt><dd>If the engine has no forward curve or no fixing, it can freeze the coupon and treat the note as fixed. The result matches the frozen-coupon duration.</dd></div>
+    <div><dt>3. Credit spread inside the forwards</dt><dd>Forwards must come from the projection curve only. If the credit spread enters them, the price jumps above par and the duration rises.</dd></div>
+    <div><dt>4. Spread mismatch</dt><dd>Price far from par at issue means the coupon spread differs from the required spread. A fixed gap stream carries the duration.</dd></div>
+    <div><dt>5. Cap or floor</dt><dd>Coupons at the cap or floor are fixed. The more of them, the more bond-like the note. Ignoring the cap hides the risk.</dd></div>
+    <div><dt>6. Multiplier or leverage</dt><dd>A coupon of 2 × index − spread moves twice as much as the index. Such notes can have negative duration. An inverse floater, with a negative multiplier, has large positive duration.</dd></div>
+    <div><dt>7. Index tenor longer than the payment period</dt><dd>A 12-month index paid every six months follows a rate that looks further ahead. On a sloped curve the note drifts away from par.</dd></div>
+    <div><dt>8. Fixing lag or in arrears</dt><dd>A lag means the next coupon is known in the last days before the reset, so duration stays up longer. In arrears fixing needs a convexity adjustment.</dd></div>
+    <div><dt>9. Embedded options and structure</dt><dd>Callable or extendible notes, range accruals and step-ups change the effective cash flows. They need their own models and are not covered by the lab below.</dd></div>
+  </dl>
+
+  <h2>Lab 6: the diagnostic panel</h2>
+  <p>The buttons load typical cases. The first chart removes one feature at a time. The checklist under the charts flags what looks suspicious in your inputs.</p>
+  <div class="lab" data-lab="fdiag"></div>
+  <p>Try this: start with the values loaded. The note has a cap and no spread gap. Its effective duration is 9.5 years. Removing the cap takes away 9.2 years. The frozen-coupon, modified and spread measures are 13.4, 14.0 and 13.7 years, so a report that shows one of those numbers is not showing the effective duration of this note.</p>
+  <p>Press Plain floater. The duration drops to 0.24 years, half way through the period. Press Spread mismatch. A 50 basis point gap adds 0.63 years on this curve.</p>
+  <p>Press 2 x index leveraged. The note pays twice the index minus 4%. After calibrating to par the effective duration is about −12.4 years. The price rises when rates rise. This is the opposite of a bond and a clear sign that a multiplier is at work.</p>
+  <p>Now go back to Plain floater and try the switches one at a time. Setting the credit spread inside the forwards to Yes lifts the price to about 115 and the duration to 1.4 years. A 12-month index on a semiannual note moves the price to about 102.6. Add a 90-day lag and move the position to 90% of the period. The duration stays at 0.52 years instead of 0.05.</p>
+  <p>In the third chart the slope of each line at zero shift is the duration. The fixed bond has a steep line and the plain floater a flat one. The capped note is steep when rates rise and flatter when they fall, which is the negative convexity from step 3.</p>
+
+  <details class="deep">
+    <summary>Go deeper: how to find the culprit in a risk system</summary>
+    <p><b>Check the price first.</b> A floater near 100 at issue has no large gap. A price far from 100 points to a gap, a multiplier, or a credit spread problem.</p>
+    <p><b>Compare the measures.</b> Compute effective duration by shifting the whole curve. Compute the frozen-coupon version by shifting only the discounting. If the report matches the frozen one, the engine is not re-projecting coupons.</p>
+    <p><b>Remove one feature at a time.</b> Switch off the cap, set the multiplier to 1, set the coupon spread equal to the discount spread. The feature whose removal drops the duration is the cause. Interacting features can make the bars look odd, so also look at the price.</p>
+    <p><b>Check the schedule.</b> Make sure the next fixing is in the system and that the projection curve is the one for the right tenor.</p>
+    <p><b>Check the calibration.</b> The discount spread should be solved with every feature of the note included. A spread calibrated on a plain floater and used on a capped note understates the risk.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://www.acadifi.com/community/floating-rate-notes-coupon-reset-interest-rate-risk" target="_blank" rel="noopener">Acadifi: floating rate notes, reset and credit spread risk</a></li>
+    <li><a href="https://docs.fincad.com/support/developerfunc/mathref/FRN.htm" target="_blank" rel="noopener">FINCAD: pricing a floating rate note, projected coupons and scale factor</a></li>
+    <li><a href="https://financialanalystguide-com.pages.dev/cfa-level-1/volume-6-fixed-income/chapter-6-bond-pricing-and-valuation-basics/bond-valuation-in-a-multi-curve-environment" target="_blank" rel="noopener">CFA Level 1 notes: bond valuation in a multi-curve environment</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Interest_rate_cap_and_floor" target="_blank" rel="noopener">Wikipedia: interest rate cap and floor</a></li>
+  </ul>
+  <p>This is the last step of the floater path. Back to <a href="floater-two-curves.html">step 1</a> to start again with different inputs.</p>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/floater-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/floater-labs.js"></script>
+</body>
+</html>

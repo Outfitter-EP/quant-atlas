@@ -1,6 +1,7 @@
 /* Quant Atlas registry: every category and article. Add a new article by appending to ARTICLES. */
 const CATEGORIES=[
   {id:'rates',name:'Rates & Curves',blurb:'Discounting, bootstrapping, OIS, swaps and how curves are built.'},
+  {id:'bonds',name:'Bonds & Structured Notes',blurb:'Fixed and floating bonds, caps and floors, duration and structured notes.'},
   {id:'inflation',name:'Inflation',blurb:'CPI, inflation swaps, breakevens, seasonality and linkers.'},
   {id:'options',name:'Options & Volatility',blurb:'Black-Scholes, smiles, local and stochastic vol.'},
   {id:'stochastic',name:'Stochastic Calculus',blurb:'Brownian motion, Ito, change of measure.'},
@@ -29,5 +30,17 @@ const ARTICLES=[
    tags:['implied volatility','skew','smile','density'],date:'9 Oct 2026'},
   {id:'options-mc',cat:'options',step:6,short:'Monte Carlo',title:'Pricing by simulation: Monte Carlo',
    summary:'Simulate paths, price Asian and barrier options, and see the 1/√N error shrink.',
-   tags:['Monte Carlo','Asian','barrier','variance reduction'],date:'9 Oct 2026'}
+   tags:['Monte Carlo','Asian','barrier','variance reduction'],date:'9 Oct 2026'},
+  {id:'floater-two-curves',cat:'bonds',also:['rates'],step:1,short:'Two curves',title:'Why does a floater have a duration? Two curves, two jobs',
+   summary:'The zero curve sizes the coupons through forwards and values them through discounting. See why the two effects nearly cancel.',
+   tags:['floater','forward rates','discounting','effective duration','multi-curve'],date:'11 Nov 2026'},
+  {id:'floater-spread-gap',cat:'bonds',also:['rates'],step:2,short:'Spread gap',title:'Spread mismatch: where a floater\'s duration comes from',
+   summary:'Split a floater into a par floater and a fixed gap stream, calibrate the discount margin and see duration grow with the gap.',
+   tags:['discount margin','spread duration','annuity','decomposition'],date:'11 Nov 2026'},
+  {id:'floater-cap',cat:'bonds',also:['rates'],step:3,short:'Caps and floors',title:'Caps and floors: a floater that behaves like a fixed bond',
+   summary:'Capped coupons stop moving with rates. See the fixed-bond duration, negative convexity and the caplet view.',
+   tags:['cap','floor','caplet','Bachelier','negative convexity','structured note'],date:'11 Nov 2026'},
+  {id:'floater-checklist',cat:'bonds',also:['rates'],step:4,short:'Checklist',title:'Why is my floater duration high? A diagnostic checklist',
+   summary:'Remove one feature at a time, compare four instruments and learn which duration number a report is really showing.',
+   tags:['diagnostic','multiplier','CMS','fixing lag','model validation'],date:'11 Nov 2026'}
 ];
