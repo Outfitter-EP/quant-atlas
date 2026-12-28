@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Key rate durations 5: hedge by matching key rates · Quant Atlas</title>
+<meta name="description" content="Match KR01 at every key with par bonds and test steepeners, flatteners and belly moves on the hedged and unhedged position.">
+<meta property="og:title" content="Key rate durations 5: hedge by matching key rates · Quant Atlas">
+<meta property="og:description" content="Match KR01 at every key with par bonds and test steepeners, flatteners and belly moves on the hedged and unhedged position.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="krd-hedge" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-krd-hedge" class="article">
+  <div class="kick"><span class="tag">Risk &amp; XVA</span><span class="tag">Step 5 of 5</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Key rate durations 5: hedge by matching key rates</h1>
+  <p class="sub">A parallel hedge fixes one number. A key rate hedge fixes the whole shape.</p>
+  <div class="pathnav" data-step="5"></div>
+
+  <h2>The idea</h2>
+  <p>You hold a position. Choose hedge instruments, one for each key you care about. Pick the amounts so the sum of position and hedge has zero KR01 at every key. Then the hedged book does not care how the curve twists, to first order.</p>
+  <p>With fewer hedges than keys, some bars stay open. The lab shows which ones.</p>
+  <div class="lab" data-lab="khedge"></div>
+  <p class="hint">Try this: choose the 12Y zero and hedge with the 10Y bond only. The total is close to flat, but the 30Y and 2Y bars are left open. Press Steepener. The hedge still loses money. Now hedge with all four and press each scenario. The loss nearly vanishes. What remains is convexity.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Hedge ratio</dt><dd>How much of the hedge instrument offsets the position.</dd></div>
+    <div><dt>Open bar</dt><dd>A key rate where KR01 does not net to zero. It is the remaining curve risk.</dd></div>
+    <div><dt>Curve risk</dt><dd>The risk that short and long rates move by different amounts.</dd></div>
+    <div><dt>Limit</dt><dd>A cap on KR01 per key, so no single part of the curve carries too much risk.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Net KR01 at key k: &nbsp; KR01<sub>k</sub>(position) + Σ x<sub>j</sub> × KR01<sub>k</sub>(hedge j) = 0<br>
+    Estimated gain or loss: &nbsp; ΔV ≈ − Σ KR01<sub>k</sub> × Δy<sub>k</sub> &nbsp; <small>Δy in bp</small>
+  </div>
+
+  <details class="deep">
+    <summary>Go deeper: how many keys are enough</summary>
+    <p>Real curves are moved by a few factors: level, slope and curvature. Three or four keys capture most of the risk. Ten keys give nearly the same answer and cost more to hedge. Principal component analysis describes the same idea with data driven shapes in place of tents.</p>
+    <p>Hedge instruments need their own KR01 on the same curve and the same tents. If the hedge is priced on a different curve, the bars will not cancel in practice.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://riskhub.org/blogs/key-rate-duration-explained" target="_blank" rel="noopener">RiskHub: key rate duration explained</a></li>
+    <li><a href="https://shamit8.wordpress.com/wp-content/uploads/2014/11/fixed-income-securities-bruce-tuckman2002-2ndedition.pdf" target="_blank" rel="noopener">Tuckman, Fixed Income Securities, 2nd edition: key rate and partial durations</a></li>
+    <li><a href="https://riskhub.org/blogs/valuing-a-plain-vanilla-interest-rate-swap" target="_blank" rel="noopener">RiskHub: valuing a plain vanilla interest rate swap</a></li>
+  </ul>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/krd-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/krd-labs.js"></script>
+</body>
+</html>

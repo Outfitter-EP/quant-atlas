@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Key rate durations 4: why two systems give different numbers · Quant Atlas</title>
+<meta name="description" content="Zero or par curve bumps, compounding, interpolation and bump size. Change one setting and see which key rate durations move.">
+<meta property="og:title" content="Key rate durations 4: why two systems give different numbers · Quant Atlas">
+<meta property="og:description" content="Zero or par curve bumps, compounding, interpolation and bump size. Change one setting and see which key rate durations move.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="krd-choices" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-krd-choices" class="article">
+  <div class="kick"><span class="tag">Risk &amp; XVA</span><span class="tag">Step 4 of 5</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Key rate durations 4: why two systems give different numbers</h1>
+  <p class="sub">Two systems can both be right and still show different bars. Find out which choice moves which number.</p>
+  <div class="pathnav" data-step="4"></div>
+
+  <h2>The idea</h2>
+  <p>Key rate duration is a method with settings. Change a setting and the bars change. The total does not, as long as the tents add to 1.</p>
+  <div class="lab" data-lab="kchoice"></div>
+  <p class="hint">Try this: choose the 10Y zero and switch to par yields. The short keys turn negative. A zero coupon bond bought against a par curve is not a par instrument, so bumping short par yields moves its discount factor the other way. The par curve answer for a 10Y par bond is clean, all on the 10Y key.</p>
+  <p class="hint">Try this: set the bump to 100 bp and choose up only. The total is wrong by about 5%. Move to up and down and it is nearly right. Keep bumps small, 1 bp.</p>
+
+  <h2>What each choice does</h2>
+  <ul>
+    <li><b>Zero or par bump.</b> Zero bumps keep every zero rate except the tent. Par bumps move swap or bond yields and rebuild the curve, so one key rate moves several zero rates. Index providers use par curves, so their short keys can be slightly negative for long zeros.</li>
+    <li><b>Annual or continuous compounding.</b> Changes every bar by the factor 1 + z. At 5% the numbers differ by 5%.</li>
+    <li><b>Interpolation between keys.</b> Straight line on zero rates is the plain tent. Straight line on log discount factors moves weight to the nearer key and changes the middle bars.</li>
+    <li><b>Bump size and direction.</b> Up and down averages out convexity. One sided bumps are off by half the convexity times the bump.</li>
+    <li><b>End tents.</b> Flat ends keep the sum right.</li>
+    <li><b>Which curve.</b> A risk free curve and a spread curve give different bars for the same bond.</li>
+  </ul>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Par yield</dt><dd>The coupon that makes a bond of that maturity worth par.</dd></div>
+    <div><dt>Bootstrap</dt><dd>Rebuild the zero curve from par yields, one maturity at a time.</dd></div>
+    <div><dt>Interpolation</dt><dd>How the curve is filled in between the key points.</dd></div>
+    <div><dt>Convexity</dt><dd>How the duration itself changes when rates move.</dd></div>
+  </dl>
+
+  <details class="deep">
+    <summary>Go deeper: reference numbers to test your own system</summary>
+    <p>On a flat 5% annual zero curve with 1 bp up and down bumps: a 10 year zero has 9.5238 years on its 10Y key. A 10 year 5% bond has 0.0454, 0.0864, 0.2018, 0.3715, 0.6075 and 6.4093 years on the 1, 2, 3, 5, 7 and 10 year keys, a total of 7.7217. With continuous compounding the same keys show 0.0476, 0.0907, 0.2118, 0.3901, 0.6378 and 6.7297, a total of 8.1078. The tests in the repository check all of these.</p>
+    <p>Published textbook examples use their own conventions. Two editions of the same CFA example show slightly different numbers. Always compare conventions before you compare numbers.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://www.closemountain.com/papers/risktransform1.pdf" target="_blank" rel="noopener">Coleman: a practical guide to risk transformation, key rate durations on zero and par curves</a></li>
+    <li><a href="https://data.bloomberglp.com/professional/sites/10/Index-Methodology-2019-07-10.pdf" target="_blank" rel="noopener">Bloomberg index methodology: key rate durations on par curves</a></li>
+    <li><a href="https://www.msci.com/eqb/methodology/meth_docs/MSCI_Fixed_Income_Data_Methodology_February_2022.pdf" target="_blank" rel="noopener">MSCI fixed income data methodology: key rate durations</a></li>
+    <li><a href="https://forums.opengamma.com/t/pv01calibratedbucketed-unexpected-results/587" target="_blank" rel="noopener">OpenGamma forum: bucketed PV01 results on calibrated curves</a></li>
+  </ul>
+  <div class="nextrow" data-next="krd-hedge"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/krd-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/krd-labs.js"></script>
+</body>
+</html>

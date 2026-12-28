@@ -32,6 +32,8 @@ assets/floater-core.js, floater-labs.js       floater, cap and duration maths (n
 tools/smoke.py          full-site browser test
 tools/test-options-core.js   numerical tests for the option maths
 tools/test-floater-core.js   numerical tests for the floater maths
+assets/krd-core.js, krd-labs.js    key rate duration maths (namespace KR) and the 6 KRD labs (category risk, path krd-*)
+tools/test-krd-core.js       numerical tests for the key rate duration maths
 ```
 
 ## How to add an article
@@ -51,6 +53,7 @@ Run both tests from the repo root:
 ```
 node tools/test-options-core.js
 node tools/test-floater-core.js
+node tools/test-krd-core.js
 PLOTLY_JS=/tmp/plotly/node_modules/plotly.js-dist-min/plotly.min.js python3 tools/smoke.py
 ```
 

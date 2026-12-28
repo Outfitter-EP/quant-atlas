@@ -42,5 +42,20 @@ const ARTICLES=[
    tags:['cap','floor','caplet','Bachelier','negative convexity','structured note'],date:'11 Nov 2026'},
   {id:'floater-checklist',cat:'bonds',also:['rates'],step:4,short:'Checklist',title:'Why is my floater duration high? A diagnostic checklist',
    summary:'Remove one feature at a time, compare four instruments and learn which duration number a report is really showing.',
-   tags:['diagnostic','multiplier','CMS','fixing lag','model validation'],date:'11 Nov 2026'}
+   tags:['diagnostic','multiplier','CMS','fixing lag','model validation'],date:'11 Nov 2026'},
+  {id:'krd-tent',cat:'risk',also:['bonds','rates'],step:1,short:'The tent',title:'Key rate durations 1: the tent',
+   summary:'Move one point of the curve and let the move fade out to its neighbours. Tents add up to a parallel shift.',
+   tags:['key rate duration','tent','partial DV01','yield curve shift'],date:'28 Dec 2026'},
+  {id:'krd-steps',cat:'risk',also:['bonds','rates'],step:2,short:'Step by step',title:'Key rate durations 2: the calculation on a real bond',
+   summary:'Cash flows, discount factors, present values, shares of duration and bump and reprice, all on one bond you can change.',
+   tags:['key rate duration','KR01','bump and reprice','cash flows'],date:'28 Dec 2026'},
+  {id:'krd-instruments',cat:'risk',also:['bonds','rates'],step:3,short:'Instruments',title:'Key rate durations 3: zero, bond, swap, floater, barbell',
+   summary:'See the key rate profile of a zero, a coupon bond, a swap and a floater, and why a bullet and a barbell differ.',
+   tags:['swap KR01','FRN','barbell','bullet','steepener'],date:'28 Dec 2026'},
+  {id:'krd-choices',cat:'risk',also:['bonds','rates'],step:4,short:'Choices',title:'Key rate durations 4: why two systems give different numbers',
+   summary:'Zero or par curve, compounding, interpolation and bump size. Change each and see which bars move and which total stays.',
+   tags:['par rate bumps','compounding','interpolation','bump size'],date:'28 Dec 2026'},
+  {id:'krd-hedge',cat:'risk',also:['bonds','rates'],step:5,short:'Hedging',title:'Key rate durations 5: hedge by matching key rates',
+   summary:'Choose par bonds that cancel every KR01 bar and test the hedge on steepeners, flatteners and bellies.',
+   tags:['hedging','KR01','steepener','flattener','curve risk'],date:'28 Dec 2026'}
 ];

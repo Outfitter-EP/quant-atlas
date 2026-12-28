@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Key rate durations 2: the calculation on a real bond · Quant Atlas</title>
+<meta name="description" content="A 10 year bond, cash flow by cash flow: discount factors, present values, shares of duration, tent weights and bump and reprice.">
+<meta property="og:title" content="Key rate durations 2: the calculation on a real bond · Quant Atlas">
+<meta property="og:description" content="A 10 year bond, cash flow by cash flow: discount factors, present values, shares of duration, tent weights and bump and reprice.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="krd-steps" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-krd-steps" class="article">
+  <div class="kick"><span class="tag">Risk &amp; XVA</span><span class="tag">Step 2 of 5</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Key rate durations 2: the calculation on a real bond</h1>
+  <p class="sub">One bond, every number on the table. Change the bond and the whole calculation updates.</p>
+  <div class="pathnav" data-step="2"></div>
+
+  <h2>The idea</h2>
+  <p>There are two ways to get the same answer. Bump and reprice: move one key, reprice the bond, compare. Or read it from the cash flows: each cash flow owns a share of the duration, and the tents hand that share to the nearest keys.</p>
+  <p>Start with the default: a 10 year 5% bond on a flat 5% curve. Its price is 100. Its parallel duration is 7.72 years. The 10Y bar is 6.41 because the last payment holds most of the risk.</p>
+  <div class="lab" data-lab="kstep"></div>
+  <p class="hint">Try this: set the bond to 30 years. The 20Y bar is bigger than the 15Y bar, because its tent is wider. Switch the keys to 2 5 10 30 and the bars regroup. The total stays at 15.37 years.</p>
+  <p class="hint">Try this: set the coupon to 0. All the duration sits in the last cash flow. It is a zero coupon bond.</p>
+
+  <h2>The eight steps</h2>
+  <ol>
+    <li>List the cash flows and their dates.</li>
+    <li>Read the zero rate for each date from the curve.</li>
+    <li>Discount: DF = (1 + z)<sup>−t</sup>. Present value = cash flow × DF. The sum is the price.</li>
+    <li>Choose key rates and build the tents.</li>
+    <li>Move key k up by Δy, rebuild every zero rate, reprice. Move it down, reprice.</li>
+    <li>KRD<sub>k</sub> = (P down − P up) ÷ (2 × P<sub>0</sub> × Δy).</li>
+    <li>KR01<sub>k</sub> = P<sub>0</sub> × KRD<sub>k</sub> × 0.0001.</li>
+    <li>Check: the KRDs add up to the parallel duration.</li>
+  </ol>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Discount factor</dt><dd>What 1 paid at date t is worth today.</dd></div>
+    <div><dt>Present value</dt><dd>Cash flow times discount factor.</dd></div>
+    <div><dt>Share of duration</dt><dd>Date × present value ÷ (1 + zero rate) ÷ price. The shares of all cash flows add up to the duration.</dd></div>
+    <div><dt>Bump and reprice</dt><dd>Change the input, run the pricer again, read the difference. Works for any instrument.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Price: &nbsp; P = Σ CF<sub>i</sub> × (1 + z<sub>i</sub>)<sup>−t<sub>i</sub></sup><br>
+    Share of duration: &nbsp; d<sub>i</sub> = t<sub>i</sub> × PV<sub>i</sub> ÷ ( (1 + z<sub>i</sub>) × P )<br>
+    Shortcut: &nbsp; KRD<sub>k</sub> = Σ s<sub>k</sub>(t<sub>i</sub>) × d<sub>i</sub>
+  </div>
+
+  <details class="deep">
+    <summary>Go deeper: why the shortcut equals repricing</summary>
+    <p>Moving key k by Δy moves the zero rate at date t by Δy × s<sub>k</sub>(t). The price falls by PV × t ÷ (1 + z) per unit of rate move for that cash flow, to first order. Summing over cash flows gives the shortcut. Bump and reprice also picks up second order effects, which cancel in the up and down average. The two columns in table 2 agree to about six decimals.</p>
+    <p>With continuous compounding the (1 + z) in the formula drops out. Page 4 shows it.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://scispace.com/papers/key-rate-durations-measures-of-interest-rate-risks-32ex5i9sgz" target="_blank" rel="noopener">Ho (1992), Key rate durations: measures of interest rate risks, Journal of Fixed Income</a></li>
+    <li><a href="https://shamit8.wordpress.com/wp-content/uploads/2014/11/fixed-income-securities-bruce-tuckman2002-2ndedition.pdf" target="_blank" rel="noopener">Tuckman, Fixed Income Securities, 2nd edition: key rate and partial durations</a></li>
+    <li><a href="https://analystprep.com/cfa-level-1-exam/fixed-income/key-rate-duration-2/" target="_blank" rel="noopener">AnalystPrep: key rate duration for CFA Level 1</a></li>
+  </ul>
+  <div class="nextrow" data-next="krd-instruments"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/krd-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/krd-labs.js"></script>
+</body>
+</html>

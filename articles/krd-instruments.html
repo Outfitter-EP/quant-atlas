@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Key rate durations 3: zero, bond, swap, floater, barbell · Quant Atlas</title>
+<meta name="description" content="Key rate profiles of a zero, a coupon bond, a swap and a floating rate note, and a bullet against barbell test with steepeners and flatteners.">
+<meta property="og:title" content="Key rate durations 3: zero, bond, swap, floater, barbell · Quant Atlas">
+<meta property="og:description" content="Key rate profiles of a zero, a coupon bond, a swap and a floating rate note, and a bullet against barbell test with steepeners and flatteners.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="krd-instruments" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-krd-instruments" class="article">
+  <div class="kick"><span class="tag">Risk &amp; XVA</span><span class="tag">Step 3 of 5</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Key rate durations 3: zero, bond, swap, floater, barbell</h1>
+  <p class="sub">Same method, different shapes. Swaps and floaters show the surprises.</p>
+  <div class="pathnav" data-step="3"></div>
+
+  <h2>The idea</h2>
+  <p>Write every instrument as a list of cash flows and the method is the same. Only the cash flows change.</p>
+  <ul>
+    <li><b>Zero coupon bond.</b> One cash flow. One or two bars.</li>
+    <li><b>Coupon bond.</b> Many cash flows. The last one dominates.</li>
+    <li><b>Receiver swap.</b> A fixed bond minus a floating leg. The floating leg is worth par at a reset date, so it has almost no risk. Just after a fixing it still owes a known first coupon, which makes a short negative bar.</li>
+    <li><b>Floating rate note.</b> Risk only until the next reset.</li>
+  </ul>
+  <div class="lab" data-lab="kinst"></div>
+  <p class="hint">Try this: choose the swap with the rate just fixed. The 1Y bar is negative. Switch to fixing due today and the negative bar vanishes. Swap KR01 is quoted in money, since the swap is worth about zero and a percent duration would make no sense.</p>
+  <p class="hint">Try this: choose the floating rate note and slide the time to next reset from 1 year down to 0.1. The risk shrinks to nothing and then jumps back out after the reset.</p>
+
+  <h2>Bullet or barbell</h2>
+  <p>A bullet is one 10 year zero. A barbell is a 2 year zero plus a 30 year zero, sized to have the same value and the same total duration. A total duration number cannot tell them apart. The key rate bars can.</p>
+  <div class="lab" data-lab="kbb"></div>
+  <p class="hint">Try this: press Steepener. The bullet does not move. The barbell loses about 0.68% to first order, because most of its risk sits at the 30Y key. Press Parallel +50. Both lose the same amount to first order. Compare the full repricing with the first order figures in the calc line.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Receiver swap</dt><dd>You receive the fixed rate and pay a floating rate.</dd></div>
+    <div><dt>Floating leg</dt><dd>Pays the market rate. Worth par at each reset date.</dd></div>
+    <div><dt>Bullet</dt><dd>All the risk at one maturity.</dd></div>
+    <div><dt>Barbell</dt><dd>Risk at a short and a long maturity, none in the middle.</dd></div>
+    <div><dt>Steepener</dt><dd>A move where long rates rise relative to short rates.</dd></div>
+  </dl>
+
+  <details class="deep">
+    <summary>Go deeper: capped floaters and callable bonds</summary>
+    <p>A capped floater behaves like a floater when the cap is far away and like a fixed bond when the cap is close. Its key rate profile lies between the two. The bump and reprice method still works, but the pricer needs an option model for the cap. The <a href="floater-cap.html">caps and floors page</a> in the floater path builds one.</p>
+    <p>For callable and mortgage securities the cash flows themselves change when rates move. Use option adjusted spread and reprice the whole model for each bump. Do not use fixed cash flows.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://riskhub.org/blogs/valuing-a-plain-vanilla-interest-rate-swap" target="_blank" rel="noopener">RiskHub: valuing a plain vanilla interest rate swap</a></li>
+    <li><a href="https://shamit8.wordpress.com/wp-content/uploads/2014/11/fixed-income-securities-bruce-tuckman2002-2ndedition.pdf" target="_blank" rel="noopener">Tuckman, Fixed Income Securities, 2nd edition: key rate and partial durations</a></li>
+    <li><a href="https://riskhub.org/blogs/key-rate-duration-explained" target="_blank" rel="noopener">RiskHub: key rate duration explained</a></li>
+  </ul>
+  <div class="nextrow" data-next="krd-choices"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/krd-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/krd-labs.js"></script>
+</body>
+</html>

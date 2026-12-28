@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Key rate durations 1: the tent · Quant Atlas</title>
+<meta name="description" content="Move one point of the yield curve with a tent shaped shift. Tents add to a parallel shift, so key rate durations add to duration.">
+<meta property="og:title" content="Key rate durations 1: the tent · Quant Atlas">
+<meta property="og:description" content="Move one point of the yield curve with a tent shaped shift. Tents add to a parallel shift, so key rate durations add to duration.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="krd-tent" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-krd-tent" class="article">
+  <div class="kick"><span class="tag">Risk &amp; XVA</span><span class="tag">Step 1 of 5</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Key rate durations 1: the tent</h1>
+  <p class="sub">Duration says what happens when the whole curve moves. Key rate durations say where on the curve you are exposed. Start with the tent.</p>
+  <div class="pathnav" data-step="1"></div>
+
+  <h2>The idea</h2>
+  <p>Pick a few key maturities, for example 2, 5, 10 and 30 years. Move one key rate and let the move fade out linearly to the next keys on each side. The shape is a tent. Every cash flow feels the move in proportion to the height of the tent at its date.</p>
+  <p>Do this for each key in turn and the tents add up to 1 at every date. Moving all keys together is a parallel shift. So the key rate durations add up to the ordinary duration.</p>
+  <div class="lab" data-lab="ktent"></div>
+  <p class="hint">Try this: set the cash flow date to 8 years. It sits between the 7Y and 10Y keys and is closer to 7Y, so 7Y gets 2/3 of it and 10Y gets 1/3. The calc line shows it. Then switch to the 2 5 10 30 keys and watch the tents widen.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Key rate</dt><dd>One chosen point on the zero curve, for example the 10 year rate.</dd></div>
+    <div><dt>Tent</dt><dd>The shape of the move: 1 at the key, 0 at the neighbouring keys, a straight line in between.</dd></div>
+    <div><dt>Flat ends</dt><dd>Before the first key and after the last key the weight stays at 1, so no maturity is left out.</dd></div>
+    <div><dt>Key rate duration</dt><dd>Percent price change for a move in one key rate, scaled per year. Short name: KRD.</dd></div>
+    <div><dt>KR01</dt><dd>The money change for a 1 basis point move in one key rate. Also called bucketed DV01.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Tent weight of key k at date t: &nbsp; s<sub>k</sub>(t) = 1 at t<sub>k</sub>, 0 at the neighbouring keys, a straight line between<br>
+    Sum rule: &nbsp; s<sub>1</sub>(t) + s<sub>2</sub>(t) + … + s<sub>n</sub>(t) = 1<br>
+    KRD<sub>k</sub> = ( P<sub>down</sub> − P<sub>up</sub> ) ÷ ( 2 × P<sub>0</sub> × Δy ) &nbsp; with only key k moved by ±Δy<br>
+    KR01<sub>k</sub> = P<sub>0</sub> × KRD<sub>k</sub> × 0.0001
+  </div>
+
+  <details class="deep">
+    <summary>Go deeper: why the ends are flat</summary>
+    <p>If the tent for the first key fell to zero below that key, a cash flow earlier than the first key would feel no move at all. The tents would add up to less than 1 there, and the sum of the key rate durations would fall short of the parallel duration. The lab line for the sum shows this: it stays at 1 everywhere because the first and last tents stay at 1 beyond the end keys.</p>
+    <p>Wide tents give bigger bars. A key with far neighbours gets a wide tent and collects more cash flows. That is why the 20 year bar of a 30 year bond can be larger than its 15 year bar even though the cash flows are the same size. Page 2 shows it.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://scispace.com/papers/key-rate-durations-measures-of-interest-rate-risks-32ex5i9sgz" target="_blank" rel="noopener">Ho (1992), Key rate durations: measures of interest rate risks, Journal of Fixed Income</a></li>
+    <li><a href="https://shamit8.wordpress.com/wp-content/uploads/2014/11/fixed-income-securities-bruce-tuckman2002-2ndedition.pdf" target="_blank" rel="noopener">Tuckman, Fixed Income Securities, 2nd edition: key rate and partial durations</a></li>
+    <li><a href="https://riskhub.org/blogs/key-rate-duration-explained" target="_blank" rel="noopener">RiskHub: key rate duration explained</a></li>
+  </ul>
+  <div class="nextrow" data-next="krd-steps"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/krd-core.js"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/krd-labs.js"></script>
+</body>
+</html>
