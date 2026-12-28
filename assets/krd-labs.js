@@ -77,13 +77,18 @@ LABSPEC.kstep={
       {showlegend:false,xe:{type:'category'},ye:{range:[Math.min(0,Math.min.apply(null,r.krd))*1.2,Math.max.apply(null,r.krd)*1.18]}});
     const t1=tbl(['Date','Cash flow','Zero rate','Discount factor','Present value','Share of duration'],rs.map(x=>[fx(x.t,f===1?0:1),fx(x.cf,2),fx(x.z*100,2)+'%',fx(x.df,6),fx(x.pv,4),fx(x.contrib,5)]),
       ['Total','','','',fx(r.P0,4),fx(rs.reduce((s,x)=>s+x.contrib,0),5)]);
+    const used=keys.map((_,j)=>rs.some(x=>x.w[j]>1e-9));
+    const ukeys=keys.map((k,j)=>j).filter(j=>used[j]);
+    const t1b=tbl(['Date','Share'].concat(ukeys.map(j=>kl(keys[j]))),rs.map(x=>[fx(x.t,f===1?0:1),fx(x.contrib,5)].concat(ukeys.map(j=>x.w[j]>1e-9?(x.w[j]>0.9999?fx(x.contrib,5):fx(x.w[j],3)+' × '+fx(x.contrib,4)+' = <b>'+fx(x.w[j]*x.contrib,5)+'</b>'):'.'))),
+      ['KRD',fx(rs.reduce((a,x)=>a+x.contrib,0),5)].concat(ukeys.map(j=>fx(KR.krdFromRows(rs,keys)[j],5))));
     const rows2=keys.map((k,j)=>{
       const up=KR.price(cfs,m,{k:j,dy}), dn=KR.price(cfs,m,{k:j,dy:-dy}), kd=KR.krdFromRows(rs,keys)[j];
       return [kl(k),fx(dn,4),fx(up,4),fx(r.krd[j],4),fx(kd,4),fx(r.kr01[j]*1e4,2)];
     });
     const t2=tbl(['Key rate','Price, key down','Price, key up','KRD by repricing','KRD from table 1','KR01 per 1m face'],rows2,['Sum','','',fx(r.sumKrd,4),fx(KR.krdFromRows(rs,keys).reduce((a,b)=>a+b,0),4),fx(r.sumKr01*1e4,2)]);
     c.ro(ro('Price',fx(r.P0,3))+ro('Parallel duration',fx(r.effDur,4))+ro('Sum of KRDs',fx(r.sumKrd,4)));
-    c.calc('<b>Table 1.</b> Share of duration = date × present value ÷ (1 + zero rate) ÷ price. Split it between the two nearest keys by the tent weights.'+t1+
+    c.calc('<b>Table 1.</b> Share of duration = date × present value ÷ (1 + zero rate) ÷ price. Split it between the two nearest keys by the tent weights, in table 1b.'+t1+
+      '<b>Table 1b.</b> Where each share goes. Weight × share = the part given to that key. A dot means the key gets nothing from that date. Each column adds up to that key\'s KRD.'+t1b+
       '<b>Table 2.</b> KRD = (price with key down − price with key up) ÷ (2 × price × '+fx(st.dy,0)+' bp). KR01 is the money change for 1 bp on a 1 million face.'+t2+
       'Both ways give the same KRD. The repricing way needs no formula. The table way shows where each number comes from.');
   }
