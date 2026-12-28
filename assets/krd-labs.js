@@ -18,7 +18,7 @@ function buildKNav(){
 }
 const curveSl=()=>[sld('L','Curve level',1,10,0.1,5,KPT),sld('slope','Slope: long minus short',-3,4,0.1,0,KPTS),sld('curv','Hump around 3 years',-2,2,0.1,0,KPTS)];
 function KM(st,o){
-  return KR.mk(Object.assign({cv:{L:st.L/100,slope:(st.slope||0)/100,curv:(st.curv||0)/100},keys:KSETS[st.ks||'a'],dy:(st.dy===undefined?1:st.dy)/1e4},o||{}));
+  return KR.mk(Object.assign({cv:{L:(st.L===undefined?5:st.L)/100,slope:(st.slope||0)/100,curv:(st.curv||0)/100},keys:KSETS[st.ks||'a'],dy:(st.dy===undefined?1:st.dy)/1e4},o||{}));
 }
 function tbl(head,rows,sumRow){
   return '<div class="tbl-wrap"><table class="tbl"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
