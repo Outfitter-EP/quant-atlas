@@ -1,7 +1,7 @@
 /* Key rate duration labs. Needs krd-core.js (KR), labkit.js and site.js. */
 const KPT=v=>v.toFixed(1)+'%', KPTS=v=>FS1(v)+' pts', KBP=v=>v.toFixed(0)+' bp', KBPS=v=>(v>=0?'+':'')+v.toFixed(0)+' bp', KYI=v=>v.toFixed(0)+' y', KYH=v=>v.toFixed(1)+' y';
-const KSETS={a:[1,2,3,5,7,10,15,20,30],b:[2,5,10,30],c:[2,5,10,20,30],d:[0.25,1,2,3,5,7,10,15,20,30]};
-const KSCHIP={k:'ks',label:'Key rates',v:'a',opts:[['a','1 2 3 5 7 10 15 20 30'],['b','2 5 10 30'],['c','2 5 10 20 30']]};
+const KSETS={a:[0.5,1,2,3,5,7,10,15,20,30],b:[0.5,2,5,10,30],c:[0.5,2,5,10,20,30],h:[0.5,2,5,10,30]};
+const KSCHIP={k:'ks',label:'Key rates',v:'a',opts:[['a','6M 1 2 3 5 7 10 15 20 30'],['b','6M 2 5 10 30'],['c','6M 2 5 10 20 30']]};
 const kl=t=>t<1?Math.round(t*12)+'M':t+'Y';
 const kmoney=(x,d)=>{const s=Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); return (x<0?'-':'')+s;};
 
@@ -33,7 +33,7 @@ LABSPEC.ktent={
   title:'One key rate, one tent',
   intro:'Pick a key rate. Its tent says how much of the move reaches every other maturity. Pick a cash flow date and see which keys carry it.',
   chips:[KSCHIP],
-  sliders:[sld('ki','Key rate to move (1 = shortest)',1,9,1,6,F0),sld('bump','Size of the move',5,100,5,50,KBP),sld('ct','Cash flow date',0.5,30,0.5,8,KYH)],
+  sliders:[sld('ki','Key rate to move (1 = shortest)',1,10,1,7,F0),sld('bump','Size of the move',5,100,5,50,KBP),sld('ct','Cash flow date',0.5,30,0.5,8,KYH)],
   plots:[300,300],
   captions:['Each line is one tent. The dashed line is the sum of all tents. It is 1 everywhere, so moving every key by the same amount is a parallel shift. Dots show the weights at your cash flow date.',
     'The zero curve before and after the move. Only the neighbourhood of the chosen key lifts.'],
@@ -177,27 +177,27 @@ LABSPEC.kchoice={
       {x:xs,y:S('down'),name:'Down only',mode:'lines+markers',line:{color:t.c3,width:2.5,dash:'dash'},marker:{size:6}}],'Size of the bump (bp)','Sum of the KRDs',{xe:{ticksuffix:' bp'}});
     c.ro(ro('Sum of KRDs',fx(r.sumKrd,4))+ro('Parallel duration',fx(r.effDur,4))+ro('Gap',fx(r.gap,4)));
     const bigK=r.krd.reduce((a,b,j)=>Math.abs(b)>Math.abs(r.krd[a])?j:a,0);
-    c.calc(inst[0]+'. Largest bucket: <b>'+kl(keys[bigK])+'</b> with <b>'+fx(r.krd[bigK],4)+'</b> years.'+(st.mode==='par'?'<br>With par yields the bond itself is near par at its own maturity, so it loads on one key only. A zero coupon bond is not, and its short keys turn negative.':'')+(st.comp==='cont'?'<br>Continuous compounding drops the 1 + zero rate in the denominator. Every number is bigger by that factor.':'')+(st.interp==='logdf'?'<br>Straight lines on log discount factors move the bump weights between keys, so the middle keys change. The total does not.':''));
+    c.calc(inst[0]+'. Largest bucket: <b>'+kl(keys[bigK])+'</b> with <b>'+fx(r.krd[bigK],4)+'</b> years.'+(st.mode==='par'?'<br>The 6M key shows 0 here: par yields sit on whole years, so a 6 month move has no par point to act on. With par yields the bond itself is near par at its own maturity, so it loads on one key only. A zero coupon bond is not, and its short keys turn negative.':'')+(st.comp==='cont'?'<br>Continuous compounding drops the 1 + zero rate in the denominator. Every number is bigger by that factor.':'')+(st.interp==='logdf'?'<br>Straight lines on log discount factors move the bump weights between keys, so the middle keys change. The total does not.':''));
   }
 };
 
 /* ---------- lab 6: hedging ---------- */
-const KHP={z12:['12 year zero coupon bond',()=>KR.zero(12,100)],b10:['10 year 5% bond',()=>KR.bond(10,0.05,1,100)],b30:['30 year 5% bond',()=>KR.bond(30,0.05,1,100)]};
-const KHS={one:[10],two:[2,30],four:[2,5,10,30]};
-const KSC=[['Parallel +50',[50,50,50,50]],['Steepener',[-25,-8,8,25]],['Flattener',[25,8,-8,-25]],['Belly +30',[0,30,30,0]],['2Y rally',[-40,0,0,0]]];
+const KHP={frn:['Floater, 0.75y to reset',()=>KR.frn(0.75,KR.mk({}),100)],z12:['12 year zero coupon bond',()=>KR.zero(12,100)],b10:['10 year 5% bond',()=>KR.bond(10,0.05,1,100)],b30:['30 year 5% bond',()=>KR.bond(30,0.05,1,100)]};
+const KHS={one:[10],two:[2,30],four:[0.5,2,5,10,30]};
+const KSC=[['Parallel +50',[50,50,50,50,50]],['Steepener',[-25,-25,-8,8,25]],['Flattener',[25,25,8,-8,-25]],['Belly +30',[0,0,30,30,0]],['Short rally',[-40,-40,0,0,0]]];
 LABSPEC.khedge={
   title:'Hedge by matching key rates',
   intro:'You hold 100 million of the instrument. Hedge with par bonds at the key maturities, chosen so every KR01 bar of the position and the hedge cancel.',
-  chips:[{k:'pos',label:'Position',v:'z12',opts:[['z12','12Y zero'],['b10','10Y bond'],['b30','30Y bond']]},
-    {k:'hs',label:'Hedge with',v:'four',opts:[['one','10Y only'],['two','2Y and 30Y'],['four','2Y 5Y 10Y 30Y']]}],
-  sliders:[sld('s2','Move the 2Y key',-100,100,5,-25,KBPS),sld('s5','Move the 5Y key',-100,100,5,-8,KBPS),sld('s10','Move the 10Y key',-100,100,5,8,KBPS),sld('s30','Move the 30Y key',-100,100,5,25,KBPS)],
-  buttons:KSC.map(s=>({label:s[0],fn:(st,set)=>{set('s2',s[1][0]);set('s5',s[1][1]);set('s10',s[1][2]);set('s30',s[1][3]);}})),
+  chips:[{k:'pos',label:'Position',v:'z12',opts:[['z12','12Y zero'],['b10','10Y bond'],['b30','30Y bond'],['frn','Floater']]},
+    {k:'hs',label:'Hedge with',v:'four',opts:[['one','10Y only'],['two','2Y and 30Y'],['four','6M 2Y 5Y 10Y 30Y']]}],
+  sliders:[sld('s05','Move the 6M key',-100,100,5,-25,KBPS),sld('s2','Move the 2Y key',-100,100,5,-25,KBPS),sld('s5','Move the 5Y key',-100,100,5,-8,KBPS),sld('s10','Move the 10Y key',-100,100,5,8,KBPS),sld('s30','Move the 30Y key',-100,100,5,25,KBPS)],
+  buttons:KSC.map(s=>({label:s[0],fn:(st,set)=>{set('s05',s[1][0]);set('s2',s[1][1]);set('s5',s[1][2]);set('s10',s[1][3]);set('s30',s[1][4]);}})),
   plots:[300,290],
   captions:['KR01 per bp for 100 million: money lost if that key rate rises 1 bp. Position (teal), hedge (amber), remainder after hedging (pink).','Value change under five curve moves, with and without the hedge, by full repricing.'],
   calc:true,
   render(st,c){
-    const t=c.t, keys=KSETS.b, m=KR.mk({keys,dy:1e-4}), pos=KR.scale(KHP[st.pos][1](),1e6), kp=KR.krd(pos,m).kr01;
-    const hed=KHS[st.hs].map(T=>KR.bond(T,KR.parRate(T,m),1,100)), kh=hed.map(h=>KR.krd(h,m).kr01), h=KR.hedge(kp,kh);
+    const t=c.t, keys=KSETS.h, m=KR.mk({keys,dy:1e-4}), pos=KR.scale(KHP[st.pos][1](),1e6), kp=KR.krd(pos,m).kr01;
+    const hed=KHS[st.hs].map(T=>T<1?KR.zero(T,100):KR.bond(T,KR.parRate(T,m),1,100)), kh=hed.map(h=>KR.krd(h,m).kr01), h=KR.hedge(kp,kh);
     const hv=keys.map((_,j)=>h.x.reduce((s,x,i)=>s+x*kh[i][j],0));
     P2(c,0,[barOf(c,keys.map(kl),kp,'Position',t.c1,{hovertemplate:'%{y:,.0f}'}),barOf(c,keys.map(kl),hv,'Hedge',t.acc,{hovertemplate:'%{y:,.0f}'}),barOf(c,keys.map(kl),h.resid,'After hedging',t.c2,{hovertemplate:'%{y:,.0f}'})],
       'Key rate','Money per bp',{barmode:'group',xe:{type:'category'},ye:{tickformat:','}});
@@ -206,11 +206,11 @@ LABSPEC.khedge={
       const hp=h.x.reduce((s,x,i)=>s+x*(KR.scenarioPrice(hed[i],m,d)-KR.price(hed[i],m,null)),0);
       return [up,up+hp];
     };
-    const sc=KSC.map(s=>pnl(s[1])), cur=pnl([st.s2,st.s5,st.s10,st.s30]);
+    const sc=KSC.map(s=>pnl(s[1])), cur=pnl([st.s05,st.s2,st.s5,st.s10,st.s30]);
     const names=KSC.map(s=>s[0]).concat(['Your move']), all=sc.concat([cur]);
     P2(c,1,[barOf(c,names,all.map(a=>a[0]),'Unhedged',t.c1,{hovertemplate:'%{y:,.0f}'}),barOf(c,names,all.map(a=>a[1]),'Hedged',t.c2,{hovertemplate:'%{y:,.0f}'})],'','Value change',{barmode:'group',margin:{l:70,r:14,t:38,b:90},xe:{type:'category',tickfont:{size:10,color:t.muted}},ye:{tickformat:'.2s'}});
     c.ro(ro('Position per bp',kmoney(kp.reduce((a,b)=>a+b,0)))+ro('Left after hedge',kmoney(h.resid.reduce((a,b)=>a+Math.abs(b),0))+' abs'));
-    c.calc('Hedge face amount (negative = sell): '+KHS[st.hs].map((T,i)=>'<b>'+T+'Y '+fx(h.x[i]*100/1e6,1)+'m</b>').join(', ')+'<br>Your move: unhedged <b>'+kmoney(cur[0])+'</b>, hedged <b>'+kmoney(cur[1])+'</b>.<br>'+
+    c.calc('Hedge face amount (negative = sell): '+KHS[st.hs].map((T,i)=>'<b>'+kl(T)+' '+fx(h.x[i]*100/1e6,1)+'m</b>').join(', ')+'<br>Your move: unhedged <b>'+kmoney(cur[0])+'</b>, hedged <b>'+kmoney(cur[1])+'</b>.<br>'+
       (st.hs==='four'?'With one hedge per key the first order risk is zero. What remains is convexity and moves between the keys.':'Fewer hedges than keys leave some key bars open. Those bars are the curve risk you still carry.'));
   }
 };

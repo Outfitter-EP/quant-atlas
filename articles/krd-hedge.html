@@ -28,7 +28,7 @@
   <p>You hold a position. Choose hedge instruments, one for each key you care about. Pick the amounts so the sum of position and hedge has zero KR01 at every key. Then the hedged book does not care how the curve twists, to first order.</p>
   <p>With fewer hedges than keys, some bars stay open. The lab shows which ones.</p>
   <div class="lab" data-lab="khedge"></div>
-  <p class="hint">Try this: choose the 12Y zero and hedge with the 10Y bond only. The total is close to flat, but the 30Y and 2Y bars are left open. Press Steepener. The hedge still loses money. Now hedge with all four and press each scenario. The loss nearly vanishes. What remains is convexity.</p>
+  <p class="hint">Try this: choose the floater. Most of its risk sits in the 6M bar, so a 6 month instrument hedges it and a 10Y bond does almost nothing. Now choose the 12Y zero and hedge with the 10Y bond only. The total is close to flat, but the 30Y and 2Y bars are left open. Press Steepener. The hedge still loses money. Now hedge with all four and press each scenario. The loss nearly vanishes. What remains is convexity.</p>
 
   <h2>Terms in one breath</h2>
   <dl class="gloss">
@@ -64,6 +64,6 @@
 <script src="../assets/site.js"></script>
 <script src="../assets/krd-core.js?v=3"></script>
 <script src="../assets/labkit.js"></script>
-<script src="../assets/krd-labs.js?v=4"></script>
+<script src="../assets/krd-labs.js?v=6"></script>
 </body>
 </html>

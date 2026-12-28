@@ -25,10 +25,10 @@
   <div class="pathnav" data-step="1"></div>
 
   <h2>The idea</h2>
-  <p>Pick a few key maturities, for example 2, 5, 10 and 30 years. Move one key rate and let the move fade out linearly to the next keys on each side. The shape is a tent. Every cash flow feels the move in proportion to the height of the tent at its date.</p>
+  <p>Pick a few key maturities, for example 6 months, 2, 5, 10 and 30 years. Move one key rate and let the move fade out linearly to the next keys on each side. The shape is a tent. Every cash flow feels the move in proportion to the height of the tent at its date.</p>
   <p>Do this for each key in turn and the tents add up to 1 at every date. Moving all keys together is a parallel shift. So the key rate durations add up to the ordinary duration.</p>
   <div class="lab" data-lab="ktent"></div>
-  <p class="hint">Try this: set the cash flow date to 8 years. It sits between the 7Y and 10Y keys and is closer to 7Y, so 7Y gets 2/3 of it and 10Y gets 1/3. The calc line shows it. Then switch to the 2 5 10 30 keys and watch the tents widen.</p>
+  <p class="hint">Try this: set the cash flow date to 8 years. It sits between the 7Y and 10Y keys and is closer to 7Y, so 7Y gets 2/3 of it and 10Y gets 1/3. The calc line shows it. Pick key 1 to move the 6 month rate. Then switch to the 6M 2 5 10 30 keys and watch the tents widen.</p>
 
   <h2>Terms in one breath</h2>
   <dl class="gloss">
@@ -68,6 +68,6 @@
 <script src="../assets/site.js"></script>
 <script src="../assets/krd-core.js?v=3"></script>
 <script src="../assets/labkit.js"></script>
-<script src="../assets/krd-labs.js?v=4"></script>
+<script src="../assets/krd-labs.js?v=6"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@
   </ul>
   <div class="lab" data-lab="kinst"></div>
   <p class="hint">Try this: choose the swap with the rate just fixed. The 1Y bar is negative. Switch to fixing due today and the negative bar vanishes. Swap KR01 is quoted in money, since the swap is worth about zero and a percent duration would make no sense.</p>
-  <p class="hint">Try this: choose the floating rate note and slide the time to next reset from 1 year down to 0.1. The risk shrinks to nothing and then jumps back out after the reset.</p>
+  <p class="hint">Try this: choose the floating rate note and slide the time to next reset from 1 year down to 0.1. The risk moves to the 6M bar when the reset is within 6 months, shrinks to nothing, and jumps back out to 1Y after the reset.</p>
 
   <h2>Bullet or barbell</h2>
   <p>A bullet is one 10 year zero. A barbell is a 2 year zero plus a 30 year zero, sized to have the same value and the same total duration. A total duration number cannot tell them apart. The key rate bars can.</p>
@@ -71,6 +71,6 @@
 <script src="../assets/site.js"></script>
 <script src="../assets/krd-core.js?v=3"></script>
 <script src="../assets/labkit.js"></script>
-<script src="../assets/krd-labs.js?v=4"></script>
+<script src="../assets/krd-labs.js?v=6"></script>
 </body>
 </html>

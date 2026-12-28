@@ -180,5 +180,13 @@ const idx=t=>KEYS.indexOf(t);
   ok('two hedge bonds leave a residual in the other buckets',Math.abs(two.resid[2])>1e-4,arr(two.resid,5));
 }
 
+// 6 month key: a floater 0.75 years from reset splits between 6M and 1Y, and a 0.1 year one sits on 6M
+{
+  const m=KR.mk({keys:[0.5,1,2,3,5,7,10,15,20,30]}), a=KR.krd(KR.frn(0.75,m),m), b=KR.krd(KR.frn(0.1,m),m), bd=KR.krd(KR.bond(10,0.05,1),m);
+  ok('6M key: FRN at 0.75y splits 50/50 between 6M and 1Y',near(a.krd[0],a.krd[1],1e-9)&&near(a.sumKrd,a.effDur,1e-6)&&a.krd[0]>0,f(a.krd[0])+' / '+f(a.krd[1]));
+  ok('6M key: FRN at 0.1y is all on 6M',b.krd.every((x,k)=>k===0||Math.abs(x)<1e-12)&&near(b.krd[0],0.1/1.05,1e-5));
+  ok('6M key leaves the 10Y 5% bond buckets unchanged (1Y 0.0454, 10Y 6.4093)',near(bd.krd[1],0.0454,6e-5)&&near(bd.krd[6],6.4093,6e-5)&&near(bd.krd[0],0,1e-12));
+}
+
 console.log(failed?('\n'+failed+' FAILED'):'\nall tests passed');
 process.exit(failed?1:0);
