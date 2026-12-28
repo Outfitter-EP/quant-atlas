@@ -12,7 +12,11 @@ function renderHome(filter){
   });
   const list=$('homeList'); list.innerHTML='';
   const f=(filter||'').toLowerCase().trim();
-  const items=ARTICLES.filter(a=>!f||(a.title+' '+a.summary+' '+a.tags.join(' ')).toLowerCase().includes(f));
+  // newest first. Articles of the same date keep their registry order, so a path still reads step 1, 2, 3.
+  const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  const dnum=a=>{const m=String(a.date).match(/(\d+)\s+(\w{3})\w*\s+(\d{4})/); return m?(+m[3])*10000+(MON[m[2]]||0)*100+(+m[1]):0;};
+  const items=ARTICLES.map((a,i)=>[a,i]).filter(x=>!f||(x[0].title+' '+x[0].summary+' '+x[0].tags.join(' ')).toLowerCase().includes(f))
+    .sort((x,y)=>dnum(y[0])-dnum(x[0])||x[1]-y[1]).map(x=>x[0]);
   $('listTitle').textContent=f?'Search results':'Latest articles';
   if(!items.length){const d=document.createElement('div');d.className='empty-note';d.textContent='Nothing matches yet. Ask this question in chat and it becomes an article.';list.appendChild(d);}
   items.forEach(a=>list.appendChild(artCard(a)));
