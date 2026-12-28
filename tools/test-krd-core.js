@@ -188,5 +188,12 @@ const idx=t=>KEYS.indexOf(t);
   ok('6M key leaves the 10Y 5% bond buckets unchanged (1Y 0.0454, 10Y 6.4093)',near(bd.krd[1],0.0454,6e-5)&&near(bd.krd[6],6.4093,6e-5)&&near(bd.krd[0],0,1e-12));
 }
 
+// semiannual receiver swap: the known floating payment is at 6M
+{
+  const m=KR.mk({keys:[0.5,1,2,3,5,7,10,15,20,30]}), r=KR.krd(KR.scale(KR.swap(10,KR.parRate(10,m,2),1,true,m,2),1e8),m), p=KR.krd(KR.scale(KR.swap(10,0.05,1,true,m,1),1e8),m);
+  ok('semiannual swap: price near zero, negative 6M bar, sum of KR01 = DV01',Math.abs(r.P0)<1e-4&&r.kr01[0]<0&&near(r.sumKr01,r.dv01,0.05),f(r.P0,6)+' / '+f(r.kr01[0],1));
+  ok('annual swap with the 6M key: 6M bar is zero, 1Y bar negative',Math.abs(p.kr01[0])<1e-6&&p.kr01[1]<0);
+}
+
 console.log(failed?('\n'+failed+' FAILED'):'\nall tests passed');
 process.exit(failed?1:0);

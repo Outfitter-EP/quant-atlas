@@ -98,7 +98,7 @@ LABSPEC.kstep={
 LABSPEC.kinst={
   title:'Key rate risk of four instruments',
   intro:'All are on the same curve and sized at 100 million. The bars are KR01: money lost if that key rate rises 1 bp (gained if it falls).',
-  chips:[{k:'ins',label:'Instrument',v:'bond',opts:[['zero','Zero coupon bond'],['bond','Coupon bond'],['swap','Receiver swap'],['frn','Floating rate note']]},
+  chips:[{k:'f',label:'Coupons per year',v:'1',opts:[['1','Annual'],['2','Semiannual']]},{k:'ins',label:'Instrument',v:'bond',opts:[['zero','Zero coupon bond'],['bond','Coupon bond'],['swap','Receiver swap'],['frn','Floating rate note']]},
     {k:'fixd',label:'Swap fixing',v:'now',opts:[['now','Rate just fixed'],['before','Fixing due today']]}],
   sliders:[sld('T','Years to maturity',1,30,1,10,KYI),sld('cp','Coupon or fixed rate',0,10,0.5,5,KPT),sld('tau','Time to next reset (floater)',0.1,1,0.05,1,v=>v.toFixed(2)+' y')].concat(curveSl()),
   plots:[310,260],
@@ -108,8 +108,8 @@ LABSPEC.kinst={
     const t=c.t, base={L:st.L,slope:st.slope,curv:st.curv,ks:'a'}, m=KM(base), N=100;
     let cfs, note;
     if(st.ins==='zero'){cfs=KR.zero(st.T,N); note='A zero coupon bond pays once. All its risk sits at its maturity and is shared by the two nearest keys.';}
-    else if(st.ins==='bond'){cfs=KR.bond(st.T,st.cp/100,1,N); note='A coupon bond is a bundle of zeros. The last payment is the biggest and carries most of the risk.';}
-    else if(st.ins==='swap'){cfs=KR.swap(st.T,st.cp/100,N,st.fixd==='now',m); note=st.fixd==='now'?'The floating leg is worth par after the fixing, plus its first coupon paid in 1 year. That first coupon is known and pays a fixed amount, so the floating leg acts like a 1 year zero. Receiving fixed and paying that zero gives a negative 1Y bar.':'The floating leg is worth par today. It has no rate risk, so the swap has the key rate profile of the fixed bond.';}
+    else if(st.ins==='bond'){cfs=KR.bond(st.T,st.cp/100,+st.f,N); note='A coupon bond is a bundle of zeros. The last payment is the biggest and carries most of the risk.';}
+    else if(st.ins==='swap'){cfs=KR.swap(st.T,st.cp/100,N,st.fixd==='now',m,+st.f); note=st.fixd==='now'?'The floating leg is worth par after the fixing, plus its first coupon paid at the next payment date. That first coupon is known, so the floating leg acts like a zero at that date. Receiving fixed and paying that zero gives a negative bar at the first payment date: 1Y with annual payments, 6M with semiannual.':'The floating leg is worth par today. It has no rate risk, so the swap has the key rate profile of the fixed bond.';}
     else {cfs=KR.frn(st.tau,m,N); note='A floating note is a single payment at the next reset. It has risk only up to that date. After the reset the risk jumps back out to 1 year.';}
     cfs=KR.scale(cfs,1e6);
     const r=KR.krd(cfs,m), kr=r.kr01, keys=m.keys;
@@ -155,11 +155,12 @@ LABSPEC.kbb={
 };
 
 /* ---------- lab 5: choices that change the numbers ---------- */
-const KINSTS={z10:['10 year zero coupon bond',()=>KR.zero(10)],b10:['10 year 5% bond',()=>KR.bond(10,0.05,1)],b30:['30 year 5% bond',()=>KR.bond(30,0.05,1)]};
+const KINSTS={z10:['10 year zero coupon bond',f=>KR.zero(10)],b10:['10 year 5% bond',f=>KR.bond(10,0.05,f)],b30:['30 year 5% bond',f=>KR.bond(30,0.05,f)]};
 LABSPEC.kchoice={
   title:'Same bond, different conventions',
   intro:'Key rate durations are a method, not a fact. Change one choice and watch the bars move. The sum stays equal to the parallel duration for every choice here.',
   chips:[{k:'ins',label:'Instrument',v:'b10',opts:[['z10','10Y zero'],['b10','10Y 5% bond'],['b30','30Y 5% bond']]},
+    {k:'f',label:'Coupons per year',v:'1',opts:[['1','Annual'],['2','Semiannual']]},
     {k:'mode',label:'What is bumped',v:'zero',opts:[['zero','Zero rates'],['par','Par yields, rebuilt curve']]},
     {k:'comp',label:'Compounding',v:'annual',opts:[['annual','Annual'],['cont','Continuous']]},
     {k:'interp',label:'Between keys',v:'tent',opts:[['tent','Straight line on the zero rate'],['logdf','Straight line on log discount factor']]},
@@ -169,7 +170,7 @@ LABSPEC.kchoice={
   captions:['Teal: the default (zero rates, annual, straight line, up and down, 1 bp). Pink: your choices.','Total of the key rate durations against the size of the bump. The up and down version barely moves. One sided versions are off by half the convexity times the bump.'],
   calc:true,
   render(st,c){
-    const t=c.t, inst=KINSTS[st.ins], cfs=inst[1](), keys=KSETS.a;
+    const t=c.t, inst=KINSTS[st.ins], cfs=inst[1](+st.f), keys=KSETS.a;
     const ref=KR.krd(cfs,KR.mk({keys,dy:1e-4})), mm=KR.mk({keys,dy:st.dy/1e4,mode:st.mode,comp:st.comp,interp:st.interp,diff:st.diff}), r=KR.krd(cfs,mm);
     P2(c,0,[barOf(c,keys.map(kl),ref.krd,'Default',t.c1),barOf(c,keys.map(kl),r.krd,'Your choices',t.c2)],'Key rate','Years of duration',{barmode:'group',xe:{type:'category'}});
     const xs=[1,2,5,10,25,50,100,150,200], S=d=>xs.map(x=>KR.krd(cfs,KR.mk({keys,dy:x/1e4,mode:st.mode,comp:st.comp,interp:st.interp,diff:d})).sumKrd);
@@ -182,13 +183,13 @@ LABSPEC.kchoice={
 };
 
 /* ---------- lab 6: hedging ---------- */
-const KHP={frn:['Floater, 0.75y to reset',()=>KR.frn(0.75,KR.mk({}),100)],z12:['12 year zero coupon bond',()=>KR.zero(12,100)],b10:['10 year 5% bond',()=>KR.bond(10,0.05,1,100)],b30:['30 year 5% bond',()=>KR.bond(30,0.05,1,100)]};
+const KHP={frn:['Floater, 0.75y to reset',f=>KR.frn(0.75,KR.mk({}),100)],z12:['12 year zero coupon bond',f=>KR.zero(12,100)],b10:['10 year 5% bond',f=>KR.bond(10,0.05,f,100)],b30:['30 year 5% bond',f=>KR.bond(30,0.05,f,100)]};
 const KHS={one:[10],two:[2,30],four:[0.5,2,5,10,30]};
 const KSC=[['Parallel +50',[50,50,50,50,50]],['Steepener',[-25,-25,-8,8,25]],['Flattener',[25,25,8,-8,-25]],['Belly +30',[0,0,30,30,0]],['Short rally',[-40,-40,0,0,0]]];
 LABSPEC.khedge={
   title:'Hedge by matching key rates',
   intro:'You hold 100 million of the instrument. Hedge with par bonds at the key maturities, chosen so every KR01 bar of the position and the hedge cancel.',
-  chips:[{k:'pos',label:'Position',v:'z12',opts:[['z12','12Y zero'],['b10','10Y bond'],['b30','30Y bond'],['frn','Floater']]},
+  chips:[{k:'f',label:'Coupons per year',v:'1',opts:[['1','Annual'],['2','Semiannual']]},{k:'pos',label:'Position and hedge bonds',v:'z12',opts:[['z12','12Y zero'],['b10','10Y bond'],['b30','30Y bond'],['frn','Floater']]},
     {k:'hs',label:'Hedge with',v:'four',opts:[['one','10Y only'],['two','2Y and 30Y'],['four','6M 2Y 5Y 10Y 30Y']]}],
   sliders:[sld('s05','Move the 6M key',-100,100,5,-25,KBPS),sld('s2','Move the 2Y key',-100,100,5,-25,KBPS),sld('s5','Move the 5Y key',-100,100,5,-8,KBPS),sld('s10','Move the 10Y key',-100,100,5,8,KBPS),sld('s30','Move the 30Y key',-100,100,5,25,KBPS)],
   buttons:KSC.map(s=>({label:s[0],fn:(st,set)=>{set('s05',s[1][0]);set('s2',s[1][1]);set('s5',s[1][2]);set('s10',s[1][3]);set('s30',s[1][4]);}})),
@@ -196,8 +197,8 @@ LABSPEC.khedge={
   captions:['KR01 per bp for 100 million: money lost if that key rate rises 1 bp. Position (teal), hedge (amber), remainder after hedging (pink).','Value change under five curve moves, with and without the hedge, by full repricing.'],
   calc:true,
   render(st,c){
-    const t=c.t, keys=KSETS.h, m=KR.mk({keys,dy:1e-4}), pos=KR.scale(KHP[st.pos][1](),1e6), kp=KR.krd(pos,m).kr01;
-    const hed=KHS[st.hs].map(T=>T<1?KR.zero(T,100):KR.bond(T,KR.parRate(T,m),1,100)), kh=hed.map(h=>KR.krd(h,m).kr01), h=KR.hedge(kp,kh);
+    const t=c.t, keys=KSETS.h, m=KR.mk({keys,dy:1e-4}), fq=+st.f, pos=KR.scale(KHP[st.pos][1](fq),1e6), kp=KR.krd(pos,m).kr01;
+    const hed=KHS[st.hs].map(T=>T<1?KR.zero(T,100):KR.bond(T,KR.parRate(T,m,fq),fq,100)), kh=hed.map(h=>KR.krd(h,m).kr01), h=KR.hedge(kp,kh);
     const hv=keys.map((_,j)=>h.x.reduce((s,x,i)=>s+x*kh[i][j],0));
     P2(c,0,[barOf(c,keys.map(kl),kp,'Position',t.c1,{hovertemplate:'%{y:,.0f}'}),barOf(c,keys.map(kl),hv,'Hedge',t.acc,{hovertemplate:'%{y:,.0f}'}),barOf(c,keys.map(kl),h.resid,'After hedging',t.c2,{hovertemplate:'%{y:,.0f}'})],
       'Key rate','Money per bp',{barmode:'group',xe:{type:'category'},ye:{tickformat:','}});

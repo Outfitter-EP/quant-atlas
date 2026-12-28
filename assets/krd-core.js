@@ -100,21 +100,21 @@ const KR=(function(){
     for(let i=1;i<=n;i++) out.push({t:i/f,cf:face*c/f+(i===n?face:0)});
     return out;
   }
-  // receiver swap: fixed leg minus floating leg. If the next coupon is already fixed (justFixed) the floating leg is worth
-  // (N + N r1) at the first date, otherwise it is N today. Single curve, annual payments.
-  function swap(T,c,N,justFixed,m){
-    const out=bond(T,c,1,N);
-    if(justFixed){const r1=zrate(1,m); out.push({t:1,cf:-N*(1+r1)});} else out.push({t:0,cf:-N});
+  // receiver swap: fixed leg minus floating leg, both paying f times a year. If the next coupon is already fixed (justFixed)
+  // the floating leg is one known payment at the first date, otherwise it is worth N today. Single curve.
+  function swap(T,c,N,justFixed,m,f){
+    f=f||1; const out=bond(T,c,f,N);
+    if(justFixed){const d=mkDF(m,1,null)(1/f); out.push({t:1/f,cf:-N/d});} else out.push({t:0,cf:-N});   // known first floating payment = N x (1 + period rate), worth N at the previous reset
     return out;
   }
   // floating rate note whose next payment is in tau years (its rate for this period was set at the last reset at today's 1y rate)
   function frn(tau,m,face){face=face===undefined?100:face; return [{t:tau,cf:face*(1+zrate(1,m))}];}
   const scale=(cfs,a)=>cfs.map(x=>({t:x.t,cf:x.cf*a}));
   const combine=(...lists)=>[].concat(...lists);
-  // coupon that makes an annual bond of maturity T worth par on the base curve
-  function parRate(T,m){
-    let s=0; const df=mkDF(m,T,null);
-    for(let i=1;i<=T;i++) s+=df(i);
+  // coupon that makes a bond of maturity T paying f times a year worth par on the base curve
+  function parRate(T,m,f){
+    f=f||1; let s=0; const df=mkDF(m,T,null), n=Math.round(T*f);
+    for(let i=1;i<=n;i++) s+=df(i/f)/f;
     return (1-df(T))/s;
   }
 
