@@ -113,10 +113,10 @@ LABSPEC.kinst={
     else {cfs=KR.frn(st.tau,m,N); note='A floating note is a single payment at the next reset. It has risk only up to that date. After the reset the risk jumps back out to 1 year.';}
     cfs=KR.scale(cfs,1e6);
     const r=KR.krd(cfs,m), kr=r.kr01, keys=m.keys;
-    P2(c,0,[{type:'bar',x:keys.map(kl),y:kr,marker:{color:kr.map(v=>v>=0?t.c1:t.c2)},text:kr.map(v=>kmoney(v)),textposition:'outside',cliponaxis:false,hovertemplate:'%{y:,.0f} per bp'}],'Key rate','Money per bp',
+    P2(c,0,[{type:'bar',name:'KR01',x:keys.map(kl),y:kr,marker:{color:kr.map(v=>v>=0?t.c1:t.c2)},text:kr.map(v=>kmoney(v)),textposition:'outside',cliponaxis:false,hovertemplate:'%{y:,.0f} per bp'}],'Key rate','Money per bp',
       {showlegend:false,xe:{type:'category'},ye:{range:[Math.min(0,Math.min.apply(null,kr))*1.25,Math.max.apply(null,kr)*1.2],tickformat:','}});
     const ct=cfs.map(x=>x.t);
-    P2(c,1,[{type:'bar',x:ct,y:cfs.map(x=>x.cf/1e6),marker:{color:cfs.map(x=>x.cf>=0?t.c1:t.c2)},hovertemplate:'%{y:.2f}m'}],'Date (years)','Cash flow, millions',{showlegend:false,xe:{range:[-0.3,Math.max.apply(null,ct)+0.6]}});
+    P2(c,1,[{type:'bar',name:'Cash flow',x:ct,y:cfs.map(x=>x.cf/1e6),marker:{color:cfs.map(x=>x.cf>=0?t.c1:t.c2)},hovertemplate:'%{y:.2f}m'}],'Date (years)','Cash flow, millions',{showlegend:false,xe:{range:[-0.3,Math.max.apply(null,ct)+0.6]}});
     c.ro(ro('Value today',fx(r.P0/1e6,3)+'m')+ro('Total per bp',kmoney(r.dv01))+ro('Sum of KR01',kmoney(r.sumKr01)));
     c.calc(note+'<br>Value today <b>'+fx(r.P0/1e6,3)+'m</b>. KR01 total <b>'+kmoney(r.dv01)+'</b> per bp. In years of duration this is '+fx(r.effDur,3)+(st.ins==='swap'?'. Swaps are quoted in KR01, because the value is near zero and a percentage would blow up.':'.'));
   }
