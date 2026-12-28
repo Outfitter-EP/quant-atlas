@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swap valuation 6: risk, roll-down and variants · Quant Atlas</title>
+<meta name="description" content="Swap risk by market quote on two curves, roll-down on an unchanged curve, and a short list of swap variants and traps.">
+<meta property="og:title" content="Swap valuation 6: risk, roll-down and variants · Quant Atlas">
+<meta property="og:description" content="Swap risk by market quote on two curves, roll-down on an unchanged curve, and a short list of swap variants and traps.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="swap-risk" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-swap-risk" class="article">
+  <div class="kick"><span class="tag">Rates &amp; Curves</span><span class="tag">Step 6 of 6</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Swap valuation 6: risk, roll-down and variants</h1>
+  <p class="sub">Where does the money move when a market quote moves? And what happens if nothing moves?</p>
+  <div class="pathnav" data-step="6"></div>
+
+  <h2>The idea</h2>
+  <p>Bump one market quote by 1 bp, rebuild both curves, reprice. Do it for every quote. The bars are the swap risk. For a swap against a floating rate there are two sets: risk to the discount curve and risk to the projection curve.</p>
+  <div class="lab" data-lab="srisk"></div>
+  <p class="hint">Try this: take the OIS swap. All risk sits on one bar, close to the annuity times 1 bp. Switch to the swap against a floating rate. The projection bar is about as big, and the discount bars are close to zero, because the net cash flows of a swap at par are close to zero. Now set the maturity to 8 years, between the 7 and 10 year pillars. The risk splits across both.</p>
+  <p>The swap risk here is for a receiver. Compare with the key rate profile of a receiver swap on the <a href="krd-instruments.html">key rate durations page</a>, where the curve is bumped in zero rates, not quotes.</p>
+
+  <h2>Roll-down</h2>
+  <div class="lab" data-lab="sroll"></div>
+  <p class="hint">Try this: keep the slope positive and raise the time passed. The gain grows as the swap ages into a lower point of the curve. Then compare the two lines in the chart. If forwards come true, you do not gain that much.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>DV01</dt><dd>The money change for a 1 bp move in rates.</dd></div>
+    <div><dt>Bucketed risk</dt><dd>The same, split by the maturity of the quote that moved.</dd></div>
+    <div><dt>Carry</dt><dd>Fixed interest received minus floating interest paid while you wait.</dd></div>
+    <div><dt>Roll-down</dt><dd>The value change from time passing on an unchanged curve.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Receiver risk per quote: &nbsp; V( quote + 1 bp ) − V( quote ) &nbsp; <small>re-bootstrap both curves each time</small><br>
+    Roll-down gain: &nbsp; N × ( K − S<sub>remaining</sub> ) × A<sub>remaining</sub> &nbsp; <small>unchanged curve</small>
+  </div>
+
+  <details class="deep">
+    <summary>Go deeper: variants and traps</summary>
+    <ul>
+      <li><b>Forward starting swap:</b> same formulas, sums start at the forward date.</li>
+      <li><b>Amortising swap:</b> the notional falls by period. The annuity uses each period notional.</li>
+      <li><b>Basis swap:</b> two floating legs. The spread on one leg is the quoted number.</li>
+      <li><b>Cross currency swap:</b> notionals are exchanged, and the discount curve depends on the collateral currency.</li>
+      <li><b>Swaption:</b> an option on the forward swap rate, with the annuity as numeraire. Price it with Black or Bachelier. See the option pricing path.</li>
+      <li><b>CMS and futures:</b> a convexity adjustment moves the expected value away from the forward. Only mentioned here.</li>
+    </ul>
+    <p>Traps: assuming the floating leg is always par, using the swap rate as a discount rate, forgetting the stub or the known first coupon, mixing day counts, and quoting the wrong DV01. Parallel zero DV01, par quote DV01 and the sensitivity to the fixed rate (annuity times 1 bp) are three different numbers.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2219548" target="_blank" rel="noopener">Ametrano and Bianchetti (2013): everything you always wanted to know about multiple interest rate curve bootstrapping</a></li>
+    <li><a href="https://www.deriscope.com/docs/Hagan_Convexity_Conundrums.pdf" target="_blank" rel="noopener">Hagan: convexity conundrums</a></li>
+    <li><a href="https://quant.opengamma.io/Interest-Rate-Instruments-and-Market-Conventions.pdf" target="_blank" rel="noopener">OpenGamma: interest rate instruments and market conventions</a></li>
+    <li><a href="https://riskhub.org/blogs/valuing-a-plain-vanilla-interest-rate-swap" target="_blank" rel="noopener">RiskHub: valuing a plain vanilla interest rate swap</a></li>
+  </ul>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js?v=1"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/swap-core.js?v=1"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/swap-labs.js?v=2"></script>
+</body>
+</html>

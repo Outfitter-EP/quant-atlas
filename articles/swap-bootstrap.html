@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swap valuation 5: building the curves · Quant Atlas</title>
+<meta name="description" content="Bootstrap an OIS and a projection curve step by step, and see how interpolation changes the forwards.">
+<meta property="og:title" content="Swap valuation 5: building the curves · Quant Atlas">
+<meta property="og:description" content="Bootstrap an OIS and a projection curve step by step, and see how interpolation changes the forwards.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="swap-bootstrap" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-swap-bootstrap" class="article">
+  <div class="kick"><span class="tag">Rates &amp; Curves</span><span class="tag">Step 5 of 6</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Swap valuation 5: building the curves</h1>
+  <p class="sub">Curves are not given. They are solved from quoted swap rates, one maturity at a time.</p>
+  <div class="pathnav" data-step="5"></div>
+
+  <h2>The idea</h2>
+  <p>A par swap is worth zero. That is one equation. If you know the discount factors of all earlier dates, the equation has one unknown, the next discount factor. Solve it and move on.</p>
+  <p>First build the OIS curve from OIS swap rates. Then keep that curve fixed and solve the projection curve from the swap rates that depend on both.</p>
+  <div class="lab" data-lab="sboot"></div>
+  <p class="hint">Try this: start with the OIS curve and solve 1 year, then 2, then 3. Watch the table: each row uses the sum of the earlier discount factors. Then switch to the projection curve. It needs the OIS discount factors for every row.</p>
+
+  <h2>Between the quotes</h2>
+  <p>Only a few maturities are quoted. The rest are interpolated, so the choice changes the forwards between the nodes, and the way a quote moves nearby cash flows.</p>
+  <div class="lab" data-lab="sinterp"></div>
+  <p class="hint">Try this: bump the 5Y pillar by 25 bp. With straight lines on log discount factors the forward change stays in blocks. With straight lines on zero rates it spreads in a different shape. The total is the same, the shape is not.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Bootstrap</dt><dd>Solve for each curve point in turn from instruments of growing maturity.</dd></div>
+    <div><dt>Pillar</dt><dd>A maturity at which a market quote is used.</dd></div>
+    <div><dt>Interpolation</dt><dd>The rule that fills in the curve between pillars.</dd></div>
+    <div><dt>Instantaneous forward</dt><dd>The forward rate over a very short time. It shows the shape of the curve clearly.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    OIS: &nbsp; DF(n) = ( 1 − S<sub>n</sub> × Σ<sub>i&lt;n</sub> DF(i) ) ÷ ( 1 + S<sub>n</sub> ) &nbsp; <small>annual periods</small><br>
+    Projection: &nbsp; P(n) = P(n−1) × DF(n) ÷ ( S<sub>n</sub> × A<sub>n</sub> − known + DF(n) ) &nbsp; <small>known = floating PV of earlier years</small>
+  </div>
+
+  <details class="deep">
+    <summary>Go deeper: choices in practice</summary>
+    <p>Real curves also use deposits at the short end and futures or forward rate agreements in the middle. The quoted swap rates are interpolated between pillars before solving, and the lab uses straight lines. Smoother methods exist. Monotone convex interpolation (Hagan and West) keeps forwards positive and makes hedges more local.</p>
+    <p>When instruments depend on both curves, for example a swap against 6M Euribor used to anchor both, all nodes can be solved together instead of one curve after the other.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2219548" target="_blank" rel="noopener">Ametrano and Bianchetti (2013): everything you always wanted to know about multiple interest rate curve bootstrapping</a></li>
+    <li><a href="https://bank.uni-hohenheim.de/uploads/media/Hagan_and_West__2006__-_Interpolation_Methods_for_Curve_Construction.pdf" target="_blank" rel="noopener">Hagan and West (2006): interpolation methods for curve construction</a></li>
+    <li><a href="https://www.quantlibguide.com/Different%20kinds%20of%20swaps.html" target="_blank" rel="noopener">QuantLib guide: different kinds of swaps</a></li>
+  </ul>
+  <div class="nextrow" data-next="swap-risk"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js?v=1"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/swap-core.js?v=1"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/swap-labs.js?v=2"></script>
+</body>
+</html>

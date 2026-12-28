@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swap valuation 2: one curve, the par rate and the annuity · Quant Atlas</title>
+<meta name="description" content="Value a swap with one curve. Annuity, par rate as a weighted average of forwards, and value against the fixed rate and the curve.">
+<meta property="og:title" content="Swap valuation 2: one curve, the par rate and the annuity · Quant Atlas">
+<meta property="og:description" content="Value a swap with one curve. Annuity, par rate as a weighted average of forwards, and value against the fixed rate and the curve.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="swap-single-curve" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-swap-single-curve" class="article">
+  <div class="kick"><span class="tag">Rates &amp; Curves</span><span class="tag">Step 2 of 6</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Swap valuation 2: one curve, the par rate and the annuity</h1>
+  <p class="sub">Value both legs with one curve. The result is simple and shows where the par rate comes from.</p>
+  <div class="pathnav" data-step="2"></div>
+
+  <h2>The idea</h2>
+  <p>Discount each payment with the curve. The fixed leg is the rate times the annuity. The floating leg telescopes into one minus the last discount factor. The par rate makes the two equal.</p>
+  <div class="lab" data-lab="sval"></div>
+  <p class="hint">Try this: set the fixed rate equal to the par rate shown in the readout. The swap value is zero. Set it 1 point higher. The receiver gains the annuity times 1 point times the notional.</p>
+
+  <h2>Value against the rate and the curve</h2>
+  <div class="lab" data-lab="sline"></div>
+  <p class="hint">Try this: raise the slope. The forward bars climb, and the par rate line sits between the early and late forwards. The par rate is a weighted average of forwards, so it is not a yield to discount with.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Annuity</dt><dd>The sum of period length times discount factor over the fixed dates. Also called PVBP or level.</dd></div>
+    <div><dt>Par rate</dt><dd>The fixed rate that makes the swap worth zero at the start.</dd></div>
+    <div><dt>Forward rate</dt><dd>The rate for a future period implied by today's curve.</dd></div>
+    <div><dt>Off-market swap</dt><dd>A swap whose fixed rate differs from the par rate. It has a value.</dd></div>
+    <div><dt>Forward swap rate</dt><dd>The par rate of a swap that starts in the future.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Annuity: &nbsp; A = Σ τ<sub>i</sub> × DF(T<sub>i</sub>)<br>
+    Fixed leg: &nbsp; N × K × A<br>
+    Floating leg (single curve): &nbsp; N × Σ [ DF(T<sub>i−1</sub>) − DF(T<sub>i</sub>) ] = N × ( 1 − DF(T) )<br>
+    Par rate: &nbsp; S = ( 1 − DF(T) ) ÷ A &nbsp; = &nbsp; Σ w<sub>i</sub> F<sub>i</sub>, &nbsp; w<sub>i</sub> = τ<sub>i</sub> DF(T<sub>i</sub>) ÷ A<br>
+    Receiver value: &nbsp; N × (K − S) × A
+  </div>
+  <p>Example on a flat 4% annual curve, 5 years, 100 million, receiver at 5%: annuity 4.4518, value 4,451,822. At the par rate of 4% the value is zero, and a 1 bp rise in rates costs about 44,500.</p>
+
+  <details class="deep">
+    <summary>Go deeper: when does the telescoping fail</summary>
+    <p>The shortcut 1 − DF(T) needs four things: the date is a reset date, there is no spread on the floating leg, the forwards are read from the same curve that discounts, and the periods match. Drop any one and the floating leg is a sum you must compute. Pages 3 and 4 show the first and the third.</p>
+    <p>Value on a forward starting swap uses the same formulas with sums from the start date. Its par rate is (DF(T<sub>a</sub>) − DF(T<sub>b</sub>)) ÷ A<sub>a,b</sub>. That rate is the underlying of a swaption.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://riskhub.org/blogs/valuing-a-plain-vanilla-interest-rate-swap" target="_blank" rel="noopener">RiskHub: valuing a plain vanilla interest rate swap</a></li>
+    <li><a href="https://www.quantlibguide.com/Different%20kinds%20of%20swaps.html" target="_blank" rel="noopener">QuantLib guide: different kinds of swaps</a></li>
+    <li><a href="https://quant.opengamma.io/Interest-Rate-Instruments-and-Market-Conventions.pdf" target="_blank" rel="noopener">OpenGamma: interest rate instruments and market conventions</a></li>
+  </ul>
+  <div class="nextrow" data-next="swap-floating-leg"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js?v=1"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/swap-core.js?v=1"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/swap-labs.js?v=2"></script>
+</body>
+</html>

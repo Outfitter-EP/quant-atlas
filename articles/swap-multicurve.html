@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swap valuation 4: two curves and the basis · Quant Atlas</title>
+<meta name="description" content="Value a swap with a projection curve and an OIS discount curve. See the basis and when the par rate changes with the discounting.">
+<meta property="og:title" content="Swap valuation 4: two curves and the basis · Quant Atlas">
+<meta property="og:description" content="Value a swap with a projection curve and an OIS discount curve. See the basis and when the par rate changes with the discounting.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="swap-multicurve" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-swap-multicurve" class="article">
+  <div class="kick"><span class="tag">Rates &amp; Curves</span><span class="tag">Step 4 of 6</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Swap valuation 4: two curves and the basis</h1>
+  <p class="sub">Forwards come from a projection curve. Discounting comes from the OIS curve. The two are not the same.</p>
+  <div class="pathnav" data-step="4"></div>
+
+  <h2>The idea</h2>
+  <p>After 2008 the market priced collateralised swaps by discounting at the overnight collateral rate. A 6 month Euribor forward includes credit and liquidity premia that overnight rates lack, so the projection curve sits above the discount curve. The gap is the basis.</p>
+  <p>The floating leg no longer telescopes. Its value is the sum of forward times period times OIS discount factor.</p>
+  <div class="lab" data-lab="smulti"></div>
+  <p class="hint">Try this: set the basis to 50 bp and the slope to 0. The par rate is the same in all three set-ups, because a flat forward curve does not care about the weights. Now set the slope to 3. At a 5 year maturity the two par rates drift apart by about half a basis point.</p>
+
+  <h2>When it matters most</h2>
+  <div class="lab" data-lab="ssurf"></div>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Projection curve</dt><dd>The curve for forward rates of one index, for example 6M Euribor.</dd></div>
+    <div><dt>Discount curve</dt><dd>The curve for present values. For collateralised trades it follows the overnight rate.</dd></div>
+    <div><dt>Collateral and CSA</dt><dd>An agreement to post cash that earns the overnight rate. That is why the discount curve is an overnight curve.</dd></div>
+    <div><dt>Tenor basis</dt><dd>The spread between forwards of different tenors, for example 3M against 6M.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Forward: &nbsp; F<sub>i</sub> = ( P(T<sub>i−1</sub>) ÷ P(T<sub>i</sub>) − 1 ) ÷ τ<sub>i</sub> &nbsp; <small>P is the projection curve</small><br>
+    Floating leg: &nbsp; N × Σ τ<sub>i</sub> × F<sub>i</sub> × DF<sub>OIS</sub>(T<sub>i</sub>)<br>
+    Par rate: &nbsp; S = Σ τ<sub>i</sub> F<sub>i</sub> DF<sub>OIS</sub>(T<sub>i</sub>) ÷ Σ τ<sub>j</sub> DF<sub>OIS</sub>(T<sub>j</sub>)
+  </div>
+  <p>Example from the tests: OIS at 3.0%, 3.3%, 3.6% and projection 30 bp higher, 3 years. Two curve par rate 3.9621%. Using the projection curve for discounting too gives 3.9609%. The OIS swap itself has a par rate of 3.6506%. An OIS swap is the one modern swap where the single curve formulas are exact.</p>
+
+  <details class="deep">
+    <summary>Go deeper: why OIS discounting</summary>
+    <p>If a derivative is fully collateralised and the collateral earns the overnight rate, its value is the expected cash flows discounted at that rate. Central counterparties switched their discounting to €STR in July 2020 and to SOFR in October 2020. Libor itself has ended. USD and GBP vanilla swaps are now OIS swaps. EUR swaps still use Euribor forwards, so the two curves are still needed there.</p>
+    <p>Uncollateralised trades add credit and funding adjustments on top. Those are outside this path.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://www.researchgate.net/publication/284078682_Funding_beyond_Discounting_Collateral_Agreements_and_Derivatives_Pricing" target="_blank" rel="noopener">Piterbarg (2010): funding beyond discounting</a></li>
+    <li><a href="https://www.scirp.org/journal/PaperInformation?PaperID=50212" target="_blank" rel="noopener">Hull and White: LIBOR vs OIS, the derivatives discounting dilemma</a></li>
+    <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2219548" target="_blank" rel="noopener">Ametrano and Bianchetti (2013): everything you always wanted to know about multiple interest rate curve bootstrapping</a></li>
+    <li><a href="https://mpra.ub.uni-muenchen.de/3115/1/MPRA_paper_3115.pdf" target="_blank" rel="noopener">Henrard: the irony in the derivatives discounting</a></li>
+  </ul>
+  <div class="nextrow" data-next="swap-bootstrap"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js?v=1"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/swap-core.js?v=1"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/swap-labs.js?v=2"></script>
+</body>
+</html>

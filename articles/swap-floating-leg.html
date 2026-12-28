@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swap valuation 3: the floating leg between resets · Quant Atlas</title>
+<meta name="description" content="The floating leg between resets, clean and dirty value, and how an overnight compounded coupon is built.">
+<meta property="og:title" content="Swap valuation 3: the floating leg between resets · Quant Atlas">
+<meta property="og:description" content="The floating leg between resets, clean and dirty value, and how an overnight compounded coupon is built.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="swap-floating-leg" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-swap-floating-leg" class="article">
+  <div class="kick"><span class="tag">Rates &amp; Curves</span><span class="tag">Step 3 of 6</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Swap valuation 3: the floating leg between resets</h1>
+  <p class="sub">A floating leg is not always worth par. See why, and how overnight compounding works.</p>
+  <div class="pathnav" data-step="3"></div>
+
+  <h2>The idea</h2>
+  <p>Right after a reset a floating rate note is worth 1. Between resets the next coupon is already known, and it is paid at a date that is not today. The note is then worth more than 1, and the value climbs until the payment drops out.</p>
+  <div class="lab" data-lab="sfloat"></div>
+  <p class="hint">Try this: set the valuation time to 0.4 years with the coupon fixed at the forward rate. The dirty value is above 1. The "1 − DF" shortcut for the swap leg is wrong by the known part of the first coupon. Now push the coupon 100 bp above the forward and the value rises.</p>
+
+  <h2>Overnight rates compounded in arrears</h2>
+  <p>SOFR, €STR and SONIA swaps do not pay a rate fixed at the start. They pay the daily rate compounded over the period. A weekend rate counts for 3 days.</p>
+  <div class="lab" data-lab="sois"></div>
+  <p class="hint">Try this: add a 200 bp spike on one day. Compounded and averaged rates stay close, since one day is a small part of the period. Switch to the observation shift. The coupon is now known two days early, which is the main reason it is used.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Dirty value</dt><dd>Value including the interest accrued so far.</dd></div>
+    <div><dt>Clean value</dt><dd>Dirty value minus accrued interest. It removes the jump at each payment.</dd></div>
+    <div><dt>In arrears</dt><dd>The rate is known only at the end of the period.</dd></div>
+    <div><dt>Compounding</dt><dd>Each day earns interest on the interest of earlier days.</dd></div>
+    <div><dt>Observation shift</dt><dd>Each day uses the rate from a few business days earlier.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Floater value at time t: &nbsp; (1 + L × τ) × DF(next date) ÷ DF(t) &nbsp; <small>L fixed at the last reset</small><br>
+    Floating leg of a swap: &nbsp; floater value − PV of the notional at the end<br>
+    Overnight coupon rate: &nbsp; [ Π ( 1 + r<sub>d</sub> × n<sub>d</sub> ÷ D ) − 1 ] × D ÷ days &nbsp; <small>D is 360 or 365</small>
+  </div>
+  <p>Example: a one week SOFR period with fixings of 4.30, 4.32, 4.31, 4.33 and 4.35%, the last counted for 3 days, compounds to 4.3313%. The day weighted simple average is 4.3300%.</p>
+
+  <details class="deep">
+    <summary>Go deeper: stubs, fixings and payment lags</summary>
+    <p>If the first period is shorter or longer than the others, it is a stub. Euribor stubs are often interpolated between two tenors. Ignoring a stub shifts every date.</p>
+    <p>For an overnight period in progress, the past days are known rates and the rest is projected from the curve. A payment lag means the cash moves a day or two after the period ends, and you discount at the payment date. That breaks the clean telescoping a little and explains small differences against vendor systems.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://www.isda.org/a/BNEgE/Key-Changes-in-the-2021-ISDA-Interest-Rate-Derivatives-Definitions-June-2021.pdf" target="_blank" rel="noopener">ISDA: key changes in the 2021 interest rate derivatives definitions</a></li>
+    <li><a href="https://www.clarusft.com/sofr-swap-nuances/" target="_blank" rel="noopener">Clarus FT: SOFR swap nuances</a></li>
+    <li><a href="https://www.quantlibguide.com/Different%20kinds%20of%20swaps.html" target="_blank" rel="noopener">QuantLib guide: different kinds of swaps</a></li>
+    <li><a href="https://www.bgcsef.com/wp-content/uploads/2023/08/Information-Notice_2023-BGC-SEF_MAT-Swaps-SOFR-SONIA.pdf" target="_blank" rel="noopener">BGC SEF: SOFR and SONIA swap information notice</a></li>
+  </ul>
+  <div class="nextrow" data-next="swap-multicurve"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js?v=1"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/swap-core.js?v=1"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/swap-labs.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swap valuation 1: anatomy and conventions · Quant Atlas</title>
+<meta name="description" content="Two legs, three day counts and the market conventions for EUR, USD and GBP swaps. Compare coupons for the same period.">
+<meta property="og:title" content="Swap valuation 1: anatomy and conventions · Quant Atlas">
+<meta property="og:description" content="Two legs, three day counts and the market conventions for EUR, USD and GBP swaps. Compare coupons for the same period.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1222'/%3E%3Cpath d='M5 24C10 24 11 13 16 13S22 8 27 6' stroke='%23f4b23e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-page="article" data-id="swap-anatomy" data-root="../">
+<div id="site-header"></div>
+<main class="wrap">
+<article id="v-swap-anatomy" class="article">
+  <div class="kick"><span class="tag">Rates &amp; Curves</span><span class="tag">Step 1 of 6</span><span class="tag">28 Dec 2026</span></div>
+  <h1>Swap valuation 1: anatomy and conventions</h1>
+  <p class="sub">A swap is two streams of payments. Before any maths, see what pays what and when.</p>
+  <div class="pathnav" data-step="1"></div>
+
+  <h2>The idea</h2>
+  <p>In a plain swap one side pays a fixed rate and the other pays a floating rate. The notional is only used to size the coupons. It never changes hands.</p>
+  <p>A receiver of fixed holds a fixed bond and owes a floating rate note. The notionals cancel. That is why a receiver behaves like a long bond.</p>
+  <div class="lab" data-lab="sanat"></div>
+  <p class="hint">Try this: switch from EUR to USD. The EUR floating leg pays twice a year against one fixed payment, so the net cash flows alternate. In USD both legs pay once a year.</p>
+
+  <h2>Conventions are part of the price</h2>
+  <p>The same quoted rate gives different coupons under different day counts. Move the start date and watch the three coupons.</p>
+  <div class="lab" data-lab="sdc"></div>
+  <p class="hint">Try this: pick a 6 month period starting 15 January. The Act/360 coupon is bigger than the 30/360 coupon, by about 11,000 on 100 million at 4%. Now pick a start on the 31st.</p>
+
+  <h2>Terms in one breath</h2>
+  <dl class="gloss">
+    <div><dt>Receiver and payer</dt><dd>The receiver gets fixed and pays floating. The payer does the opposite.</dd></div>
+    <div><dt>Notional</dt><dd>The amount the interest is calculated on. It is not paid.</dd></div>
+    <div><dt>Accrual fraction</dt><dd>The length of a period as a share of a year, under a day count.</dd></div>
+    <div><dt>Day count</dt><dd>The rule for that share. Act/360 uses actual days over 360. Act/365F uses 365. 30/360 treats each month as 30 days.</dd></div>
+    <div><dt>Reset and fixing</dt><dd>The date when a floating rate for the next period is read from the market.</dd></div>
+    <div><dt>OIS</dt><dd>A swap whose floating leg is the compounded overnight rate: €STR, SOFR or SONIA.</dd></div>
+  </dl>
+
+  <h2>The formulas</h2>
+  <div class="formula">
+    Fixed coupon: &nbsp; N × K × τ<sub>i</sub><br>
+    Floating coupon: &nbsp; N × (L<sub>i</sub> + spread) × τ<sub>i</sub> &nbsp; <small>L is the Ibor rate or compounded overnight rate</small><br>
+    Receiver = fixed bond − floating rate note
+  </div>
+
+  <details class="deep">
+    <summary>Go deeper: market conventions</summary>
+    <p>EUR swaps pay fixed annually on 30/360 and float against 6 month Euribor on Act/360, paid twice a year. The one year tenor floats against 3 month Euribor. USD SOFR swaps pay annually on Act/360 on both legs with a 2 day payment lag. GBP SONIA swaps pay annually on Act/365F with no lag. Sources differ on small details such as the payment lag of €STR swaps, so check the confirmation of a real trade.</p>
+    <p>The 31st of a month and month end dates need care in 30/360. This page uses the US rule where day 31 counts as day 30.</p>
+  </details>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://quant.opengamma.io/Interest-Rate-Instruments-and-Market-Conventions.pdf" target="_blank" rel="noopener">OpenGamma: interest rate instruments and market conventions</a></li>
+    <li><a href="https://strata.opengamma.io/apidocs/com/opengamma/strata/product/swap/type/FixedOvernightSwapConventions.html" target="_blank" rel="noopener">OpenGamma Strata: fixed against overnight swap conventions</a></li>
+    <li><a href="https://strata.opengamma.io/apidocs/com/opengamma/strata/product/swap/type/FixedIborSwapConventions.html" target="_blank" rel="noopener">OpenGamma Strata: fixed against Ibor swap conventions</a></li>
+    <li><a href="https://www.clarusft.com/sofr-swap-nuances/" target="_blank" rel="noopener">Clarus FT: SOFR swap nuances</a></li>
+  </ul>
+  <div class="nextrow" data-next="swap-single-curve"></div>
+</article>
+</main>
+<footer class="foot"><p>Quant Atlas. Numbers on these pages are illustrative examples, not market data and not financial advice.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="../assets/registry.js?v=1"></script>
+<script src="../assets/site.js"></script>
+<script src="../assets/swap-core.js?v=1"></script>
+<script src="../assets/labkit.js"></script>
+<script src="../assets/swap-labs.js?v=2"></script>
+</body>
+</html>

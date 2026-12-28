@@ -34,6 +34,8 @@ tools/test-options-core.js   numerical tests for the option maths
 tools/test-floater-core.js   numerical tests for the floater maths
 assets/krd-core.js, krd-labs.js    key rate duration maths (namespace KR) and the 6 KRD labs (category risk, path krd-*)
 tools/test-krd-core.js       numerical tests for the key rate duration maths
+assets/swap-core.js, swap-labs.js    swap valuation maths (namespace SW) and the 10 swap labs (category rates, path swap-*)
+tools/test-swap-core.js      numerical tests for the swap maths
 ```
 
 ## How to add an article
@@ -54,6 +56,7 @@ Run both tests from the repo root:
 node tools/test-options-core.js
 node tools/test-floater-core.js
 node tools/test-krd-core.js
+node tools/test-swap-core.js
 PLOTLY_JS=/tmp/plotly/node_modules/plotly.js-dist-min/plotly.min.js python3 tools/smoke.py
 ```
 
